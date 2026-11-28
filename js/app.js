@@ -441,8 +441,23 @@
   function verCurso(v) {
     limpiar();
     S.vista = v; S.seccion = 'formacion';
-    app.innerHTML = topbar({ curso: true }) + '<div class="course">' + sidebar(v) + '<main class="content" id="main"><div class="content-inner" id="inner"></div></main></div>';
+    // Modo foco: dentro de un módulo (lección o examen) se quita el camino y queda solo ese módulo
+    const mFoco = (v.tipo === 'leccion' || v.tipo === 'examen') ? moduloDe(v) : null;
+    const foco = mFoco && mFoco.estado !== 'bloqueado';
+    app.innerHTML = topbar({ curso: !foco }) + (foco
+      ? '<div class="course foco">' + barraFoco(mFoco) + '<main class="content" id="main"><div class="content-inner" id="inner"></div></main></div>'
+      : '<div class="course">' + sidebar(v) + '<main class="content" id="main"><div class="content-inner" id="inner"></div></main></div>');
     enlazarTop();
+    if (foco) {
+      app.querySelector('[data-salir-mod]').addEventListener('click', async () => {
+        // En pleno examen, no perder respuestas sin avisar
+        if (app.querySelector('.exam-q .option.selected') && !(await confirmar({ titulo: '¿Salir sin enviar?', texto: 'Perderás las respuestas marcadas. No se descuenta ningún intento.', ok: 'Salir', cancelar: 'Seguir respondiendo' }))) return;
+        S.abiertos[mFoco._id] = true; ir({ tipo: 'inicio' });
+      });
+      const inner0 = app.querySelector('#inner');
+      if (v.tipo === 'leccion') vistaLeccion(inner0, v); else vistaExamenIntro(inner0, v);
+      return;
+    }
     const sb = app.querySelector('#sidebar');
     let bd = null;
     const cerrarDrawer = () => { sb.classList.remove('show'); if (bd) { bd.remove(); bd = null; } };
@@ -466,6 +481,14 @@
     else if (v.tipo === 'certificado') vistaCertificado(inner);
     else vistaInicio(inner);
     const act = sb.querySelector('.item.active'); if (act && act.scrollIntoView) act.scrollIntoView({ block: 'nearest' });
+  }
+  // Barra del modo foco: salir del módulo, en qué paso estás y cuánto llevas
+  function barraFoco(m) {
+    const total = m.lecciones.length + (m.examen.preguntas ? 1 : 0);
+    const hechas = m.lecciones.filter(l => l.completada).length + (m.examen.aprobado ? 1 : 0);
+    return '<div class="foco-bar"><button class="btn btn-ghost btn-sm" data-salir-mod>' + icon('left') + 'Salir de este módulo</button>' +
+      '<span class="foco-t"><span class="small muted">Paso ' + pasoDe(m) + ' · ' + esc(grupoTxt(m)) + '</span><b>' + esc(m.titulo) + '</b></span>' +
+      '<span class="foco-p small muted">' + hechas + ' de ' + total + '<span class="bar"><span style="width:' + Math.round(hechas / total * 100) + '%"></span></span></span></div>';
   }
   function ir(v) { verCurso(v); window.scrollTo(0, 0); const m = app.querySelector('#main h1'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); } }
 
@@ -504,7 +527,7 @@
         '<span class="bar' + (ep === 'ok' ? ' ok' : '') + '"><span style="width:' + pct + '%"></span></span>' + pie + '</button>';
     };
     const nPract = r.modulos.length + 1;
-    el.innerHTML = '<div class="stack-sm anim-in"><span class="eyebrow">Mi formación</span><h1>Hola, ' + esc(S.asp.nombre.split(' ')[0]) + '</h1><p class="muted">' + (cel ? 'Célula ' + esc(cel.nombre) : 'Célula en revisión') + ' · <b class="num" data-contar="' + r.progreso + '">' + r.progreso + '</b>% de tu camino' + (prom != null ? ' · promedio de exámenes <b class="num">' + prom + '%</b>' : '') + '</p></div>' +
+    el.innerHTML = '<div class="stack-sm anim-in"><div class="row-between"><span class="eyebrow">Mi formación</span><button class="btn btn-ghost btn-sm" data-guia>' + icon('book') + '¿Cómo funciona?</button></div><h1>Hola, ' + esc(S.asp.nombre.split(' ')[0]) + '</h1><p class="muted">' + (cel ? 'Célula ' + esc(cel.nombre) : 'Célula en revisión') + ' · <b class="num" data-contar="' + r.progreso + '">' + r.progreso + '</b>% de tu camino' + (prom != null ? ' · promedio de exámenes <b class="num">' + prom + '%</b>' : '') + '</p></div>' +
       (!S.asp.celula ? '<div class="notice">Tu perfil está en revisión. Mientras tanto puedes avanzar con los pasos «Para todos».</div>' : '') + hero +
       '<div class="stack-sm"><h2>Tu camino</h2><div class="pasos-grid">' + r.modulos.map(tarjeta).join('') +
         '<button class="paso-card ' + (r.completo ? 'go' : 'extra') + '" style="--i:' + r.modulos.length + '" data-practica><span class="paso-n">PASO ' + nPract + ' · PRACTICA</span><span class="paso-g">Siempre disponible</span><h3>Practica y demuestra</h3><p>Boost para entrenar escritura y memoria; Assessment con el simulador de tickets.</p><span class="chip-g">' + icon('bolt') + 'Ir a Boost</span></button></div></div>' +
@@ -520,7 +543,36 @@
     }));
     const pr = el.querySelector('[data-practica]'); if (pr) pr.addEventListener('click', () => irSeccion('boost'));
     contarNumeros(el);
-    tourInicio();
+    const gb = el.querySelector('[data-guia]'); if (gb) gb.addEventListener('click', () => guiaBienvenida(true));
+    guiaBienvenida(false);
+  }
+  // Guía de bienvenida: la primera vez (o al tocar «¿Cómo funciona?»). Al cerrarla sigue el recorrido de globitos.
+  function guiaBienvenida(forzar) {
+    const KEY = 'elx_guia_bienvenida_v1';
+    let vista = false; try { vista = !!Elx.Store.get(KEY); } catch (e) { vista = true; }
+    if (vista && !forzar) return tourInicio();
+    const r = S.ruta, cel = S.celulas.find(c => c.id === S.asp.celula);
+    const base = r.modulos.filter(esComun), propios = r.modulos.filter(m => !esComun(m));
+    const lista = ms => ms.map(m => '<li><b>Paso ' + pasoDe(m) + '</b> · ' + esc(m.titulo) + '</li>').join('');
+    const w = document.createElement('div'); w.className = 'modal-wrap';
+    w.innerHTML = '<div class="modal wide guia-bv" role="dialog" aria-modal="true" aria-labelledby="gb-t">' +
+      '<div class="stack-sm" style="gap:4px"><span class="eyebrow">Bienvenida</span><h2 id="gb-t">Hola, ' + esc(S.asp.nombre.split(' ')[0]) + '. Así funciona tu formación</h2></div>' +
+      '<div class="gb-grid">' +
+        '<section><h3>' + icon('list') + 'Tu camino</h3><p class="small">Primero la base que todo agente necesita y después lo de ' + (cel ? 'tu célula, <b>' + esc(cel.nombre) + '</b>' : 'tu célula (cuando te la asignemos)') + '. Cada paso se abre al aprobar el anterior.</p>' +
+          '<ol class="gb-ruta">' + lista(base) + (propios.length ? '<li class="gb-sep">' + esc(cel ? cel.nombre : 'Tu célula') + '</li>' + lista(propios) : '') + '</ol></section>' +
+        '<section><h3>' + icon('play') + 'Videos y exámenes</h3><p class="small">Cada lección tiene un video o una lectura. El video no se puede adelantar: tienes que ver al menos el <b>' + S.reglas.porcentajeVideo + '%</b> para marcar la lección.</p>' +
+          '<p class="small">Al final de cada paso hay un examen. Apruebas con <b>' + S.reglas.notaMinima + '%</b> y tienes <b>' + S.reglas.intentosMax + '</b> intentos.</p></section>' +
+        '<section><h3>' + icon('bolt') + 'Boost</h3><p class="small">Práctica libre que no cuenta para tu nota: escritura, memoria, empatía' + (S.asp.celula === 'PAYMENTS' ? ' y el historial de movimientos de un conductor, como en el Admin' : '') + '.</p></section>' +
+        '<section><h3>' + icon('chat') + '¿Dudas?</h3><p class="small">Escríbenos por el chat de la Academy. Puedes volver a ver esta guía con «¿Cómo funciona?» en Mi formación.</p></section>' +
+      '</div><div class="modal-actions"><button class="btn btn-primary" data-gb-ok>Empezar' + icon('right') + '</button></div></div>';
+    document.body.appendChild(w);
+    const tecla = e => { if (e.key === 'Escape') cerrar(); };
+    const cerrar = () => { w.remove(); document.removeEventListener('keydown', tecla); try { Elx.Store.set(KEY, '1'); } catch (e) {} if (!forzar) tourInicio(); };
+    document.addEventListener('keydown', tecla);
+    w.addEventListener('click', e => { if (e.target === w) cerrar(); });
+    w.querySelector('[data-gb-ok]').addEventListener('click', cerrar);
+    w.querySelector('[data-gb-ok]').focus();
+    limpiezas.push(() => { w.remove(); document.removeEventListener('keydown', tecla); });
   }
   // Números que suben hasta su valor
   function contarNumeros(el) {

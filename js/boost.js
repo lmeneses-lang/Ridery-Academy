@@ -9,7 +9,7 @@
   const { esc, icon, toast } = window.Elx;
   const K = () => window.ElxBoostContenido;
   const barajar = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
-  const ICONO = { ruta: 'list', pares: 'refresh', flash: 'timer', redaccion: 'edit', minuto: 'timer', esto: 'chat', frases: 'alert', triage: 'up', tono: 'user' };
+  const ICONO = { historial: 'list', ruta: 'list', pares: 'refresh', flash: 'timer', redaccion: 'edit', minuto: 'timer', esto: 'chat', frases: 'alert', triage: 'up', tono: 'user' };
   const sinTildes = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   let parar = null;
 
@@ -41,7 +41,7 @@
     const pintar = () => {
       const q = aPregunta(items[k]);
       caja.innerHTML = '<div class="row-between"><span class="small muted">Pregunta ' + (k + 1) + ' de ' + items.length + '</span><span class="small muted">' + ok + ' correctas</span></div>' +
-        '<div class="bx-q">' + q.html + '</div><div class="bx-ops">' + q.ops.map((t, i) => '<button class="bx-op" data-i="' + i + '">' + esc(t) + '</button>').join('') + '</div><div class="bx-por" hidden></div>';
+        '<div class="bx-q">' + q.html + '</div><div class="bx-ops">' + q.ops.map((t, i) => '<button class="bx-op' + (q.filas ? ' bx-fila' : '') + '" data-i="' + i + '">' + (q.filas ? q.filas[i].map(x => '<span>' + esc(x) + '</span>').join('') : esc(t)) + '</button>').join('') + '</div><div class="bx-por" hidden></div>';
       caja.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => {
         const i = Number(b.dataset.i), bien = i === q.ok;
         if (bien) ok++; det.push(bien);
@@ -173,6 +173,8 @@
   function jugar(act, o) {
     if (parar) { parar(); parar = null; }
     const c = K();
+    if (act.id === 'historial') return preguntas(o, act, barajar(c.historial).slice(0, 5), it => ({ html: '<p class="bx-cli">' + esc(it.caso) + '</p><p class="small muted">Historial de movimientos · toca la fila correcta</p><div class="bx-wallet-h"><span>Descripción</span><span>Viaje</span><span>Monto</span></div>',
+      ops: it.filas.map(f => f[0] + '\u2003' + f[1] + '\u2003' + f[2]), ok: it.ok, por: it.por, filas: it.filas }));
     if (act.id === 'ruta') return preguntas(o, act, barajar(c.ruta).slice(0, 6), it => { const ops = barajar(it.ops.map((t, i) => ({ t, i }))); return { html: '<p>' + esc(it.p) + '</p>', ops: ops.map(x => x.t), ok: ops.findIndex(x => x.i === it.ok), por: it.por }; });
     if (act.id === 'esto') return preguntas(o, act, barajar(c.esto).slice(0, 5), it => { const ab = barajar([['a', it.a], ['b', it.b]]); return { html: '<p class="bx-cli">' + esc(it.caso) + '</p><p class="small muted">¿Qué responderías?</p>', ops: ab.map(x => x[1]), ok: ab.findIndex(x => x[0] === it.ok), por: it.por }; });
     if (act.id === 'tono') { const tonos = ['Molesto', 'Confundido', 'Urgido', 'Tranquilo']; return preguntas(o, act, barajar(c.tono).slice(0, 6), it => ({ html: '<p class="bx-cli">' + esc(it.t) + '</p><p class="small muted">¿Cómo se siente este cliente?</p>', ops: tonos, ok: tonos.indexOf(it.ok), por: 'Reconocer el tono te ayuda a elegir cómo responder: al molesto, empatía y acción; al confundido, pasos claros; al urgido, rapidez.' })); }

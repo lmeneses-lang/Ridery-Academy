@@ -5,6 +5,15 @@
    este archivo: cada actividad es una lista de objetos sencillos.
    ============================================================ */
 window.ElxBoostContenido = {
+  /* 0 · Historial de movimientos (Payments) — datos inventados, como en Service Providers › Action */
+  historial: [
+    { caso: 'El conductor Pedro Rangel (ID 50231) pregunta cuánto ganó por el viaje #48213.', filas: [['Set Profit Of This Trip', '#48170', '+$3,80'], ['Set Profit Of This Trip', '#48213', '+$4,20'], ['Tip of this trip', '#48213', '+$0,50'], ['Cash accepted in trip', '#48199', '-$5,00']], ok: 1, por: '«Set Profit Of This Trip» es lo que ganó por ese viaje. La propina va aparte en «Tip of this trip».' },
+    { caso: 'Un conductor dice que le descontaron $5,00 «sin razón». Busca de dónde sale el descuento.', filas: [['Set Profit Of This Trip', '#48199', '+$4,10'], ['Cash accepted in trip', '#48199', '-$5,00'], ['Debt Payment (Pago Móvil)', '—', '+$2,00'], ['Tip of this trip', '#48201', '+$1,00']], ok: 1, por: 'El viaje #48199 se cobró en efectivo: el conductor ya tiene ese dinero en la mano, por eso se descuenta de su wallet.' },
+    { caso: 'Una conductora pagó su deuda por Pago Móvil y quiere confirmar que llegó.', filas: [['Store purchase', '—', '-$10,00'], ['Payment incident', '—', '+$1,50'], ['Debt Payment (Pago Móvil)', '—', '+$8,00'], ['Payment to bank', '—', '-$22,40']], ok: 2, por: 'Los pagos de deuda aparecen como «Debt Payment» con el método que usó.' },
+    { caso: 'Un conductor no ve su pago de la semana. Busca el movimiento de la liquidación.', filas: [['Payment to bank', '—', '-$31,60'], ['Set Profit Of This Trip', '#48302', '+$5,40'], ['Store purchase', '—', '-$10,00'], ['Tip of this trip', '#48302', '+$0,80']], ok: 0, por: '«Payment to bank» es el pago de la liquidación: sale de la wallet hacia su cuenta bancaria. Si el banco lo rechazó, la liquidación dice «Removed from liquidación: Yes».' },
+    { caso: 'Un conductor pregunta por qué le restaron $10,00 el lunes.', filas: [['Tip of this trip', '#48120', '+$0,50'], ['Store purchase', '—', '-$10,00'], ['Cash accepted in trip', '#48131', '-$3,20'], ['Payment incident', '—', '+$2,00']], ok: 1, por: '«Store purchase» es la cuota del kit o de la afiliación que compró en Store.' },
+    { caso: 'Se le abonó a un conductor un ajuste por un viaje mal cobrado. ¿Cuál es?', filas: [['Payment incident', '—', '+$2,00'], ['Set Profit Of This Trip', '#48140', '+$3,10'], ['Debt Payment (Pago Móvil)', '—', '+$5,00'], ['Cash accepted in trip', '#48140', '-$4,00']], ok: 0, por: 'Los abonos o descuentos por una incidencia se ven como «Payment incident» y quedan registrados en Office.' }
+  ],
   /* 1 · ¿Dónde lo busco? — caso → herramienta y ruta exacta */
   ruta: [
     { p: 'Un usuario dice que tiene una deuda de un viaje de 2021.', ops: ['Admin › All Trips › Trip History (con fecha de inicio vieja)', 'Admin › Waiting Requests', 'Panel Zupper › Órdenes', 'Zendesk › Vistas › Resueltos'], ok: 0, por: 'Los viajes viejos solo aparecen en All Trips con «Trip History» y una fecha de inicio anterior.' },

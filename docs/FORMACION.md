@@ -29,3 +29,26 @@ Lo ve el aspirante en **Mi formación**. Todo está en `js/app.js` (pantallas) y
 ## Animaciones
 
 Entradas de las tarjetas, barras que se llenan, números que suben, botón que late, check, medalla, confeti y candado que se abre. Todas duran menos de 1 segundo (salvo el confeti) y se apagan si la computadora tiene «reducir movimiento».
+
+## Ruta por célula (v15)
+
+- **Base:** los módulos «Para todos» se arman en el panel (Contenido › Base). En cada uno se elige qué células lo ven con «¿Qué células ven este módulo?» (si no se marca ninguna, lo ven todas). Ejemplo: Ridery para todas; Admin y Office para todas menos Orders; Panel Zupper solo para Orders.
+- **Después de la base**, el aspirante ve solo los módulos de su célula. Nunca ve los de otra.
+- En el servidor el campo se llama `paraCelulas` y `construirRuta` filtra con él.
+
+## Guía de bienvenida (v15)
+
+- Sale la primera vez que el aspirante entra a Mi formación, en el modal de siempre: su camino (base y su célula), videos que no se adelantan (% mínimo), nota mínima, intentos, Boost y dónde preguntar.
+- Se vuelve a abrir con «¿Cómo funciona?» arriba a la derecha. Al cerrarla salen los globitos del recorrido.
+- Se guarda en el navegador que ya la vio (`elx_guia_bienvenida_v1`).
+
+## Modo foco (v15)
+
+- Al entrar a una lección o un examen se quita la barra lateral: solo se ve ese módulo.
+- Arriba, una barra fija con «Salir de este módulo», el paso y cuánto lleva. Al salir vuelve a Mi formación con ese módulo abierto en la barra lateral.
+- Si está a mitad de un examen con respuestas marcadas, pregunta antes de salir.
+
+## Panel · «Trabajando en» (v15)
+
+- Arriba del menú del panel: Todas las células, Base o una célula. Filtra Postulaciones, Contenido y los resultados del Simulador, y muestra la célula al lado de cada título.
+- Se guarda en el navegador (`elx_cel_activa`).

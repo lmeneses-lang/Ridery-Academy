@@ -771,3 +771,38 @@ body.embebido .topbar { display: none; }
 @keyframes fx-cae { to { transform: translateY(105vh) rotate(560deg); } }
 .fiesta-wrap > .confeti { z-index: 1; }
 .hito > .confeti { z-index: 0; } .hito > *:not(.confeti) { position: relative; z-index: 1; }
+
+/* Panel: célula con la que se trabaja (filtra todas las secciones) */
+.nav-cel { display: flex; flex-direction: column; gap: 4px; padding: 4px 4px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--line); }
+.nav-cel .select { width: 100%; font-weight: 600; }
+.cel-activa { vertical-align: middle; font-size: .8rem; margin-left: 6px; }
+.label-like { font-weight: 600; font-size: .9rem; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.check-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; font-size: .86rem; cursor: pointer; background: var(--surface); }
+.check-chip:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-text); font-weight: 600; }
+@media (max-width: 900px) { .nav-cel { flex: none; min-width: 190px; border-bottom: 0; border-right: 1px solid var(--line); margin: 0 8px 0 0; padding: 0 10px 0 0; } }
+
+/* Boost · Historial de movimientos (filas tipo tabla del Admin) */
+.bx-wallet-h, .bx-op.bx-fila { display: grid; grid-template-columns: 1fr 90px 90px; gap: 10px; align-items: center; }
+.bx-wallet-h { padding: 0 14px; font: 600 .78rem var(--font-body); color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: 6px; }
+.bx-op.bx-fila span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.bx-wallet-h span:last-child { text-align: right; }
+
+/* Guía de bienvenida (mismo modal de siempre) */
+.gb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.gb-grid section { background: var(--surface-2); border-radius: var(--r-sm); padding: 12px 14px; }
+.gb-grid h3 { display: flex; align-items: center; gap: 8px; font-size: 1rem; margin: 0 0 6px; }
+.gb-grid h3 .i { color: var(--brand-text); }
+.gb-grid p { margin: 0 0 6px; }
+.gb-ruta { margin: 6px 0 0; padding-left: 18px; font-size: .88rem; display: grid; gap: 2px; }
+.gb-ruta .gb-sep { list-style: none; margin: 6px 0 0 -18px; font: 600 .74rem var(--font-body); text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+@media (max-width: 640px) { .gb-grid { grid-template-columns: 1fr; } }
+
+/* Modo foco: dentro de un módulo no se ve el camino, solo «Salir de este módulo» */
+.course.foco { display: block; background: none; }
+.foco-bar { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top, 0px)); z-index: 20; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 16px; padding: 10px clamp(16px, 4vw, 48px); background: var(--surface); border-bottom: 1px solid var(--line); }
+.foco-t { display: flex; flex-direction: column; min-width: 0; text-align: center; }
+.foco-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.foco-p { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.foco-p .bar { width: 90px; }
+@media (max-width: 640px) { .foco-bar { grid-template-columns: auto 1fr; } .foco-p { display: none; } .foco-t { text-align: left; } }

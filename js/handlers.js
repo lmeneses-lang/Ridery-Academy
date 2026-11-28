@@ -49,43 +49,95 @@
   const VIDEO_EJEMPLO = 'https://www.youtube.com/watch?v=aqz-KE-bpKQ';
   const q = (id, texto, opciones, correcta, explicacion) => ({ id, texto, opciones, correcta, explicacion });
   const MODULOS_EJEMPLO = [
-    { _id: 'm-comun-1', celula: COMUN, orden: 1, titulo: 'Bienvenida a Ridery',
-      descripcion: 'Qué hace Ridery y cómo se organiza el equipo de CX.',
+    { _id: 'm-comun-1', celula: COMUN, orden: 1, titulo: 'Ridery', paraCelulas: [],
+      descripcion: 'Qué es Ridery, cómo se organiza CX y qué plataformas usa el equipo.',
       lecciones: [
         { id: 'l-c1-1', titulo: 'Qué es Ridery', youtube: VIDEO_EJEMPLO, imagenes: [],
-          contenido: 'Contenido de ejemplo. Reemplázalo desde el panel admin.\n\nRidery conecta a usuarios que necesitan moverse con conductores en su ciudad. Como agente de CX vas a ayudar a ambos lados de la plataforma.\n\n- Usuarios: piden viajes y pagan.\n- Conductores: aceptan viajes y reciben sus pagos.' },
-        { id: 'l-c1-2', titulo: 'Cómo se organiza CX: las células', youtube: '', imagenes: [],
-          contenido: 'El equipo de CX se divide en células. Cada célula atiende un tipo de caso: pagos, fraude, viajes, conductores y más.\n\nTu test de perfil te asignó a la célula donde tus habilidades encajan mejor. Primero completas los pasos «Para todos» y luego la formación de tu célula.' }
+          contenido: 'Ridery conecta a usuarios que necesitan moverse o enviar algo con conductores en su ciudad. Como agente de CX vas a ayudar a los dos lados de la plataforma.\n\n- Usuarios: piden viajes y envíos, y pagan.\n- Conductores (riders): aceptan viajes y reciben sus pagos.\n\nZupper, la app de pedidos, es otro negocio: lo atiende el equipo de Orders.' },
+        { id: 'l-c1-2', titulo: 'Las células y las plataformas del equipo', youtube: '', imagenes: [],
+          contenido: 'El equipo de CX se divide en células: Payments, Supply, Trips, Growth, Seguridad y Fraude, Match and Pricing y Orders, entre otras. Cada una atiende un tipo de caso.\n\nPlataformas que vas a usar:\n\n- Zendesk: donde llegan y se responden los tickets.\n- Admin (admin.ridery.app): viajes, usuarios, conductores y pagos.\n- Office: quejas, incidencias y registros de soporte.\n- Slack: comunicación interna y reportes.\n- Panel Zupper: solo para Orders.' }
       ],
       examen: { preguntas: [
         q('e1', '¿A quiénes atiende el equipo de CX?', ['Solo a usuarios', 'Solo a conductores', 'A usuarios y conductores', 'Solo a empresas aliadas'], 2, 'CX atiende a los dos lados de la plataforma: usuarios y conductores.'),
-        q('e2', '¿Qué es una célula?', ['Un turno de trabajo', 'Un equipo que atiende un tipo de caso', 'Una herramienta de chat', 'Un reporte semanal'], 1, 'Cada célula se especializa en un tipo de caso.'),
-        q('e3', '¿Qué completas antes de la formación de tu célula?', ['Los pasos «Para todos»', 'Una entrevista final', 'Nada, empiezas directo', 'Un examen de Excel'], 0, 'Todos los aspirantes hacen primero los pasos «Para todos» (el tronco común).')
+        q('e2', '¿Dónde llegan los tickets de los clientes?', ['Admin', 'Zendesk', 'Office', 'Slack'], 1, 'Los tickets llegan y se responden en Zendesk.'),
+        q('e3', '¿Qué equipo usa el Panel Zupper?', ['Payments', 'Supply', 'Orders', 'Todos'], 2, 'Zupper es otro negocio: lo atiende Orders.')
       ] } },
-    { _id: 'm-comun-2', celula: COMUN, orden: 2, titulo: 'Calidad de atención',
-      descripcion: 'Tono, estructura de respuesta y las métricas que miden tu trabajo.',
+    { _id: 'm-comun-2', celula: COMUN, orden: 2, titulo: 'Admin', paraCelulas: ['CX', 'SUPPLY', 'ECR', 'MATCH AND PRICING', 'FRAUD', 'GROWTH', 'TRIPS', 'PAYMENTS', 'TRANSVERSAL'],
+      descripcion: 'Cómo moverte en el Admin y para qué sirve cada módulo.',
       lecciones: [
-        { id: 'l-c2-1', titulo: 'Cómo le escribimos a un cliente', youtube: VIDEO_EJEMPLO, imagenes: [],
-          contenido: 'Una buena respuesta tiene tres partes:\n\n- Saludo con el nombre de la persona.\n- Solución o siguiente paso claro.\n- Cierre que confirma si necesita algo más.\n\nEvita respuestas copiadas sin adaptar al caso.' },
-        { id: 'l-c2-2', titulo: 'Métricas: CSAT, TTR y FTR', youtube: '', imagenes: [],
-          contenido: 'CSAT: satisfacción del cliente con la atención recibida.\n\nTTR: tiempo total hasta resolver el caso.\n\nFTR: porcentaje de casos resueltos en el primer contacto, sin que el cliente tenga que volver a escribir.' }
+        { id: 'l-c2-1', titulo: 'Moverte en el Admin', youtube: VIDEO_EJEMPLO, imagenes: [],
+          contenido: 'El Admin (admin.ridery.app) tiene un menú a la izquierda. Los módulos que más vas a usar:\n\n- Trips: todos los viajes (Waiting, Running, Completed, Cancelled y All Trips con «Trip History» para viajes viejos).\n- Users: las cuentas de los usuarios (pasajeros).\n- Service Providers: las cuentas de los conductores.\n- Reviews: calificaciones y comentarios.\n- Trip Payment y Administrative: liquidaciones de los conductores.\n- Store: compras de kits y adelantos de dinero.\n- Settings: códigos promocionales.' },
+        { id: 'l-c2-2', titulo: 'ID de usuario e ID de conductor', youtube: '', imagenes: [],
+          contenido: 'Cada persona tiene un ID, pero el de usuario y el de conductor son números distintos.\n\n- Un ID de usuario se busca en Users.\n- Un ID de conductor se busca en Service Providers.\n\nSi buscas un ID en el módulo equivocado, no aparece nadie o aparece otra persona. Antes de responder, confirma siempre que el nombre coincida con el del ticket.' }
       ],
       examen: { preguntas: [
-        q('e1', '¿Qué mide el FTR?', ['La satisfacción del cliente', 'Los casos resueltos en el primer contacto', 'El tiempo de conexión del agente', 'El número de tickets por día'], 1, 'FTR es la resolución en el primer contacto.'),
-        q('e2', '¿Qué parte NO debe faltar en una respuesta?', ['Un emoji', 'Un siguiente paso claro', 'Un enlace a redes sociales', 'Una disculpa larga'], 1, 'El cliente siempre debe saber qué pasa después.'),
-        q('e3', '¿Qué mide el TTR?', ['Tiempo total hasta resolver', 'Tiempo de respuesta del cliente', 'Tickets reabiertos', 'Calidad de la redacción'], 0, 'TTR es el tiempo hasta la resolución.')
+        q('e1', 'Un conductor te da su ID. ¿Dónde lo buscas?', ['Users', 'Service Providers', 'Reviews', 'Settings'], 1, 'Los conductores están en Service Providers.'),
+        q('e2', 'Un viaje es de 2021 y no aparece en las listas. ¿Qué usas?', ['Waiting Requests', 'All Trips con «Trip History»', 'Reviews', 'Store'], 1, 'Los viajes viejos salen en All Trips con «Trip History» y una fecha de inicio anterior.'),
+        q('e3', 'Buscaste un ID y apareció otra persona. ¿Qué pasó?', ['El sistema falló', 'Buscaste en el módulo equivocado', 'La persona cambió de nombre', 'Hay que reiniciar el Admin'], 1, 'El ID de usuario y el de conductor son distintos: revisa el módulo.')
       ] } },
-    { _id: 'm-pay-1', celula: 'PAYMENTS', orden: 1, titulo: 'Pagos y reembolsos',
-      descripcion: 'Cómo revisar un cobro y cuándo procede un reembolso.',
+    { _id: 'm-comun-3', celula: COMUN, orden: 3, titulo: 'Office', paraCelulas: ['CX', 'SUPPLY', 'ECR', 'MATCH AND PRICING', 'FRAUD', 'GROWTH', 'TRIPS', 'PAYMENTS', 'TRANSVERSAL'],
+      descripcion: 'Qué es Office y cómo se cargan quejas e incidencias.',
       lecciones: [
-        { id: 'l-p1-1', titulo: 'Revisar un cobro', youtube: VIDEO_EJEMPLO, imagenes: [],
-          contenido: 'Contenido de ejemplo. Antes de responder un reclamo de cobro, revisa el viaje, el método de pago y si existe una transacción duplicada.' },
-        { id: 'l-p1-2', titulo: 'Cuándo procede un reembolso', youtube: '', imagenes: [],
-          contenido: 'Contenido de ejemplo. Carga aquí la política real de reembolsos de la célula.' }
+        { id: 'l-c3-1', titulo: 'Qué es Office', youtube: '', imagenes: [],
+          contenido: 'Office es donde queda el registro formal de lo que pasa con un usuario o un conductor: quejas, incidencias de pago y reportes.\n\nEjemplos:\n\n- Una mala experiencia con un conductor se carga como queja en Office.\n- Un abono o descuento por una incidencia de pago se registra en Office y luego se ve en la liquidación del conductor.\n\nAntes de cargar algo, revisa en Office si la persona ya tiene registros parecidos.' }
       ],
       examen: { preguntas: [
-        q('e1', '¿Qué revisas antes de responder un reclamo de cobro?', ['Solo el monto', 'El viaje, el método de pago y si hay duplicados', 'Las redes sociales del usuario', 'Nada, se reembolsa siempre'], 1, 'Hay que revisar el caso completo antes de responder.'),
-        q('e2', 'Si encuentras un cobro duplicado confirmado, ¿qué haces?', ['Ignorarlo', 'Seguir la política de reembolso de la célula', 'Pedirle que pague de nuevo', 'Cerrar el ticket'], 1, 'Siempre se sigue la política vigente.')
+        q('e1', 'Un usuario reporta que el conductor fue grosero. ¿Dónde queda registrada la queja?', ['Zendesk', 'Office', 'Slack', 'Store'], 1, 'Las quejas se cargan en Office.'),
+        q('e2', '¿Qué conviene revisar antes de cargar una queja?', ['Nada', 'Si la persona ya tiene registros parecidos', 'El clima', 'Su app version'], 1, 'Así ves si es reincidente.')
+      ] } },
+    { _id: 'm-comun-4', celula: COMUN, orden: 4, titulo: 'Panel Zupper', paraCelulas: ['ORDERS'],
+      descripcion: 'Cómo leer el Panel Zupper: estatus del comercio, de la entrega y del pago.',
+      lecciones: [
+        { id: 'l-c4-1', titulo: 'El Panel Zupper', youtube: '', imagenes: [],
+          contenido: 'El Panel Zupper muestra cada orden con su estatus en el comercio, en la entrega y en el pago. Desde el menú de cada orden puedes contactar al comercio o al repartidor, asignar un repartidor, publicar en el grupo de Shoppers, devolver al comercio o cancelar.' }
+      ],
+      examen: { preguntas: [
+        q('e1', 'Una orden sigue «No iniciada». ¿Qué haces primero?', ['Cancelarla', 'Contactar al comercio', 'Asignar repartidor', 'Nada'], 1, 'Primero se contacta al comercio.')
+      ] } },
+    { _id: 'm-pay-1', celula: 'PAYMENTS', orden: 1, titulo: 'Bienvenida a Payments',
+      descripcion: 'Qué casos atiende Payments y con qué herramientas.',
+      lecciones: [
+        { id: 'l-p1-1', titulo: 'Qué hace Payments', youtube: '', imagenes: [],
+          contenido: 'Payments atiende todo lo relacionado con el dinero en Ridery:\n\n- Pagos de usuarios: pago móvil, débito inmediato, pago al subir y pagos internacionales.\n- Ganancias y liquidaciones de los conductores.\n- Cuentas bancarias de los conductores.\n- Reembolsos y abonos en la wallet.\n- Disputas de efectivo.\n\nVas a trabajar con Zendesk, el Admin (Users, Service Providers, Trip Payment y Running Requests) y Office.' }
+      ],
+      examen: { preguntas: [
+        q('e1', '¿Cuál de estos casos es de Payments?', ['Un conductor suspendido por documentos', 'Un conductor que no recibió su pago de la semana', 'Un pedido de comida atrasado', 'Un viaje que no llegó'], 1, 'Las liquidaciones de los conductores son de Payments.')
+      ] } },
+    { _id: 'm-pay-2', celula: 'PAYMENTS', orden: 2, titulo: 'Wallet e historial de movimientos',
+      descripcion: 'Leer los movimientos de un conductor y explicar su saldo.',
+      lecciones: [
+        { id: 'l-p2-1', titulo: 'Los movimientos de la wallet', youtube: '', imagenes: [],
+          contenido: 'En el historial de movimientos de un conductor (Service Providers → Action) cada fila suma o resta de su saldo:\n\n- Set Profit Of This Trip: abono por viaje realizado.\n- Tip of this trip: abono por propina.\n- Cash accepted in trip: descuento por un viaje cobrado en efectivo (el dinero ya lo tiene en la mano).\n- Debt Payment (por ejemplo, Pago Móvil): abono por pago de deuda.\n- Payment to bank: descuento cuando se le paga al banco en la liquidación.\n- Payment incident: abono o descuento por una incidencia.\n- Store purchase: descuento por la cuota del kit o la afiliación.' },
+        { id: 'l-p2-2', titulo: 'Saldo actual y balance de la semana', youtube: '', imagenes: [],
+          contenido: 'Muchos conductores escriben porque se les abonó menos de lo que ven en «Balance por viajes de la semana».\n\nEsa pantalla solo muestra las ganancias netas de la semana: no incluye deudas del corte anterior ni los descuentos por efectivo recibido. La ganancia real es la que dice «Saldo actual».\n\nLos ajustes del sistema pueden verse positivos o negativos en la app, pero son solo visuales y no afectan el pago real.' }
+      ],
+      examen: { preguntas: [
+        q('e1', 'Un viaje se pagó en efectivo. ¿Qué ves en el historial del conductor?', ['Solo la ganancia', 'La ganancia y un «Cash accepted in trip» que descuenta el efectivo', 'Nada', 'Un reembolso'], 1, 'El efectivo ya lo cobró: se descuenta de su wallet.'),
+        q('e2', '¿Cuál es la ganancia real del conductor?', ['El balance de la semana', 'El saldo actual', 'El total de viajes', 'La propina'], 1, 'El balance semanal no incluye deudas ni descuentos por efectivo.')
+      ] } },
+    { _id: 'm-pay-3', celula: 'PAYMENTS', orden: 3, titulo: 'Cuentas bancarias de conductores',
+      descripcion: 'Registrar o cambiar una cuenta y qué hacer cuando un pago rebota.',
+      lecciones: [
+        { id: 'l-p3-1', titulo: 'Registrar o cambiar la cuenta', youtube: '', imagenes: [],
+          contenido: 'El conductor registra su cuenta desde la app: Cuentas bancarias → Agregar cuenta bancaria. Para cambiarla: Editar → Transferencia bancaria → datos nuevos.\n\nNosotros podemos rechazar una cuenta para que cargue una nueva: Approved Providers → Action → View Payment Accounts → Reject, con el motivo exacto. Se hace cuando tiene errores constantes en los pagos o la cuenta no está a su nombre.' },
+        { id: 'l-p3-2', titulo: 'Pagos rechazados', youtube: '', imagenes: [],
+          contenido: 'Si un conductor cobraba normal y de pronto su pago sale «Rechazado», casi siempre es un error con su banco.\n\nEn la liquidación, «Removed from liquidación: Yes» significa que el banco devolvió el pago y el sistema lo sacó del corte.\n\nLo más rápido: rechazar la cuenta en el Admin para que la cargue de nuevo desde cero. Su saldo queda para el próximo corte.' }
+      ],
+      examen: { preguntas: [
+        q('e1', '«Removed from liquidación: Yes» significa que:', ['Se le pagó doble', 'El banco rechazó el pago y salió del corte', 'Está suspendido', 'No tuvo viajes'], 1, 'El pago rebotó y el sistema lo sacó del corte.'),
+        q('e2', 'La cuenta no está a nombre del conductor. ¿Qué haces?', ['Nada', 'Rechazarla con el motivo para que cargue una nueva', 'Pagarle en efectivo', 'Bloquearlo'], 1, 'Se rechaza la cuenta con el motivo exacto.')
+      ] } },
+    { _id: 'm-pay-4', celula: 'PAYMENTS', orden: 4, titulo: 'Reembolsos y casos comunes',
+      descripcion: 'Abonos en la wallet, disputas de efectivo y los casos que más se repiten.',
+      lecciones: [
+        { id: 'l-p4-1', titulo: 'Casos que se repiten', youtube: '', imagenes: [],
+          contenido: '- Referidos vencidos (usuarios): se abona manualmente en la wallet con la tipificación «vencimiento de referidos».\n- App pegada por un viaje YUNO: Running Requests → Liberar al conductor; el pago se le abona cuando la entidad internacional lo procese.\n- «El usuario no me dio el efectivo»: solo se reporta al usuario; el conductor debe validar el efectivo antes de terminar el viaje.\n- Viaje cancelado que sí se hizo: se reactiva solo si fue pagado por la app, nunca si fue en efectivo.' },
+        { id: 'l-p4-2', titulo: 'Disputas de efectivo', youtube: '', imagenes: [],
+          contenido: 'Caen en Running Requests filtrando Payment Status por «Cash values are not the same», cuando el conductor valida un monto distinto al del usuario.\n\nAntes de liberar, revisa a los dos: viajes, viajes en efectivo, disputas previas e incidencias.\n\nLas disputas pueden venir en dólares, bolívares o pesos; el sistema cierra en dólares, así que convierte con la tasa del detalle de la disputa.' }
+      ],
+      examen: { preguntas: [
+        q('e1', 'Un usuario perdió sus KM de referidos por vencimiento. ¿Qué haces?', ['Nada', 'Abonarlos en Add Wallet con la tipificación «vencimiento de referidos»', 'Crear otra cuenta', 'Enviar un correo'], 1, 'Se abona manualmente con esa tipificación.'),
+        q('e2', 'Un viaje en efectivo aparece cancelado pero sí se hizo. ¿Se reactiva?', ['Sí, siempre', 'No: los viajes en efectivo no se reactivan', 'Solo de noche', 'Solo si es Moto'], 1, 'Solo se reactivan los viajes pagados por la app.')
       ] } },
     { _id: 'm-fraud-1', celula: 'FRAUD', orden: 1, titulo: 'Señales de fraude',
       descripcion: 'Patrones que indican que una cuenta necesita revisión.',
@@ -116,6 +168,8 @@
   /* ---------- Boost: actividades para mejorar cuellos de botella ---------- */
   // Actividades de Boost además de Mecanografía (el contenido está en js/boost-contenido.js)
   const BOOST_ACTIVIDADES = {
+    // Práctica en herramientas: solo la ve la célula indicada (va primero para que la encuentren)
+    historial: { nombre: 'Historial de movimientos', categoria: 'Práctica en herramientas', celula: 'PAYMENTS', descripcion: 'Lee la wallet de un conductor como en el Admin y encuentra el movimiento que te piden.' },
     ruta: { nombre: '¿Dónde lo busco?', categoria: 'Memoria y navegación', descripcion: 'Te damos un caso y eliges la herramienta y la ruta exacta para resolverlo.' },
     pares: { nombre: 'Pares de memoria', categoria: 'Memoria y navegación', descripcion: 'Voltea tarjetas y une cada término con su significado.' },
     flash: { nombre: 'Flash de procesos', categoria: 'Memoria y navegación', descripcion: 'Mira un protocolo por 20 segundos y ordénalo de memoria.' },
@@ -1105,7 +1159,8 @@
   function construirRuta(modulos, asp, reglas) {
     const prog = asp.progreso || {};
     const exs = asp.examenes || {};
-    const lista = ordenarModulos(modulos.filter(m => m.celula === COMUN || (asp.celula && m.celula === asp.celula)));
+    const veBase = m => !(m.paraCelulas && m.paraCelulas.length) || (asp.celula && m.paraCelulas.includes(asp.celula));
+    const lista = ordenarModulos(modulos.filter(m => (m.celula === COMUN && veBase(m)) || (asp.celula && m.celula === asp.celula)));
     let anterioresOk = true, total = 0, hechos = 0;
     const salida = lista.map(m => {
       const lecciones = (m.lecciones || []).map(l => ({
@@ -1895,7 +1950,7 @@
       const m = cfg.boost.mecanografia;
       return { mecanografia: { activa: m.activa, meta: m.meta, precisionMin: m.precisionMin, duraciones: m.duraciones, textos: m.textos,
         resultados: (asp.boost && asp.boost.mecanografia) || { mejor: null, intentos: 0, historial: [] } },
-        actividades: Object.entries(BOOST_ACTIVIDADES).filter(([k]) => cfg.boost.extra[k] !== false).map(([k, a]) => Object.assign({ id: k, resultados: (asp.boost && asp.boost[k]) || { mejor: null, intentos: 0, historial: [] } }, a)) };
+        actividades: Object.entries(BOOST_ACTIVIDADES).filter(([k, a]) => cfg.boost.extra[k] !== false && (!a.celula || a.celula === asp.celula)).map(([k, a]) => Object.assign({ id: k, resultados: (asp.boost && asp.boost[k]) || { mejor: null, intentos: 0, historial: [] } }, a)) };
     },
     // Resultado de una actividad de Boost (memoria, escritura, empatía): puntaje 0-100
     async boostActividad({ store, user, body }) {
@@ -2208,6 +2263,8 @@
       let orden = Number(m.orden) || 0;
       if (!m._id) orden = (await store.find('modulos', {})).filter(x => x.celula === m.celula).length + 1;
       const doc = { _id: m._id || nuevoId('m'), celula: m.celula, orden, titulo, descripcion: limpiar(m.descripcion, 400), lecciones, examen: { preguntas } };
+      // Módulos base: qué células los ven (vacío = todas). Ej.: Admin y Office para todas menos Orders; Panel Zupper solo Orders.
+      if (m.celula === COMUN) doc.paraCelulas = [].concat(m.paraCelulas || []).map(x => limpiar(x, 40)).filter(Boolean).slice(0, 30);
       await store.put('modulos', doc);
       return { modulo: doc };
     },

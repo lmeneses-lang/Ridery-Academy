@@ -17,7 +17,7 @@
   const ROL_NOMBRE = { admin: 'Admin', reclutador: 'Reclutador', calidad: 'Calidad' };
   const ROL_TEXTO = { admin: 'Todo el panel: contenido, test, ajustes y usuarios.', reclutador: 'Postulaciones: aprobar, descartar, agregar aspirantes y darles acceso. Chat de Assessment, Simulador y métricas.', calidad: 'Ver postulaciones, aspirantes y métricas, responder en Assessment y calificar el Simulador. No puede editar.' };
   const puede = (...roles) => roles.includes(A.yo && A.yo.perfil);
-  const nombreCel = id => id === H.COMUN ? 'Tronco común' : ((A.celulas.find(c => c.id === id) || {}).nombre || id || '—');
+  const nombreCel = id => id === H.COMUN ? 'Base' : ((A.celulas.find(c => c.id === id) || {}).nombre || id || '—');
   const opcionesCel = (sel, extra) => (extra || '') + A.celulas.map(c => '<option value="' + esc(c.id) + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('');
   let main = null;
   let dirty = false;
@@ -68,6 +68,9 @@
     try {
       const r = await call('resumen');
       A.celulas = r.celulas; A.reglas = r.reglas; A.cohortes = r.cohortes; A.yo = r.yo;
+      try { A.celActiva = Elx.Store.get('elx_cel_activa') || ''; } catch (x) { A.celActiva = ''; }
+      if (A.celActiva && A.celActiva !== H.COMUN && !A.celulas.some(c => c.id === A.celActiva)) A.celActiva = '';
+      if (A.celActiva) { A.celContenido = A.celActiva; A.filtros.celula = A.celActiva === H.COMUN ? '' : A.celActiva; }
       A.usuario = r.yo.nombre || r.yo.usuario;
       if (!TABS_ROL[A.yo.perfil].includes(A.tab)) A.tab = TABS_ROL[A.yo.perfil][0];
       shell(); abrir(A.tab);
@@ -81,13 +84,20 @@
       '<div style="position:relative"><button class="user-chip" id="um" aria-haspopup="true"><span class="avatar avatar-top">' + icon('user') + '</span><span class="hide-sm small">' + esc(A.usuario) + '</span>' + icon('chev') + '</button>' +
       '<div class="menu" id="user-menu" hidden><div style="padding:8px 10px"><b>' + esc(A.usuario) + '</b><div class="small muted">' + esc(ROL_NOMBRE[A.yo.perfil]) + (A.yo.principal ? ' · cuenta principal' : ' · @' + esc(A.yo.usuario)) + '</div></div><hr class="divider">' +
       (A.yo.principal ? '' : '<button id="mi-clave">' + icon('lock') + 'Cambiar mi clave</button>') + '<button id="salir">' + icon('out') + 'Salir</button></div></div></header>' +
-      '<div class="admin"><nav class="admin-nav" aria-label="Secciones">' + TABS.filter(t => TABS_ROL[A.yo.perfil].includes(t[0])).map(t => '<button data-tab="' + t[0] + '">' + icon(t[2]) + t[1] + (t[0] === 'assessment' ? '<span class="badge" data-badge hidden>0</span>' : '') + '</button>').join('') + '</nav><main class="admin-main" id="main"></main></div>';
+      '<div class="admin"><nav class="admin-nav" aria-label="Secciones"><div class="nav-cel"><label class="small muted" for="nav-cel">Trabajando en</label><select class="select" id="nav-cel"><option value="">Todas las células</option><option value="' + H.COMUN + '"' + (A.celActiva === H.COMUN ? ' selected' : '') + '>Base · para todos</option>' + opcionesCel(A.celActiva) + '</select></div>' + TABS.filter(t => TABS_ROL[A.yo.perfil].includes(t[0])).map(t => '<button data-tab="' + t[0] + '">' + icon(t[2]) + t[1] + (t[0] === 'assessment' ? '<span class="badge" data-badge hidden>0</span>' : '') + '</button>').join('') + '</nav><main class="admin-main" id="main"></main></div>';
     main = app.querySelector('#main');
     const menu = app.querySelector('#user-menu');
     app.querySelector('#um').addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; });
     document.addEventListener('click', e => { if (!e.target.closest('.menu')) menu.hidden = true; });
     app.querySelector('#salir').addEventListener('click', () => { API.salir('admin'); location.href = 'index.html' + (window.ElxDemo && !window.ELX_DEMO ? '?demo=1' : ''); });
     const mc = app.querySelector('#mi-clave'); if (mc) mc.addEventListener('click', cambiarMiClave);
+    app.querySelector('#nav-cel').addEventListener('change', async e => {
+      if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) { e.target.value = A.celActiva; return; }
+      dirty = false; A.celActiva = e.target.value; try { Elx.Store.set('elx_cel_activa', A.celActiva); } catch (x) {}
+      if (A.celActiva) { A.celContenido = A.celActiva; A.filtros.celula = A.celActiva === H.COMUN ? '' : A.celActiva; } else A.filtros.celula = '';
+      if (A.celActiva) toast('Ahora ves solo ' + nombreCelActiva());
+      abrir(A.tab);
+    });
     app.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', async () => {
       if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
       dirty = false; abrir(b.dataset.tab);
@@ -109,7 +119,8 @@
     if (!A.yo || A.tab === 'assessment' || document.hidden || !API.token('admin')) return;
     try { const r = await call('chats'); if (r.noLeidos > (A.noLeidos || 0)) toast('Nuevo mensaje en Assessment'); pintarBadge(r.noLeidos); } catch (e) {}
   }, 15000);
-  const encabezado = (titulo, sub, acciones) => '<div class="row-between"><div class="stack-sm" style="gap:4px"><h1>' + titulo + '</h1>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + '</div><div class="row">' + (acciones || '') + '</div></div>';
+  const nombreCelActiva = () => A.celActiva === H.COMUN ? 'la base (para todos)' : nombreCel(A.celActiva);
+  const encabezado = (titulo, sub, acciones) => '<div class="row-between"><div class="stack-sm" style="gap:4px"><h1>' + titulo + (A.celActiva ? ' <span class="pill pill-brand cel-activa">' + esc(A.celActiva === H.COMUN ? 'Base' : nombreCel(A.celActiva)) + '</span>' : '') + '</h1>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + '</div><div class="row">' + (acciones || '') + '</div></div>';
 
   /* ============ Postulaciones y aspirantes ============ */
   const ESTADOS = [['postulado', 'Por revisar'], ['aprobado', 'Aspirantes'], ['descartado', 'Descartados']];
@@ -615,11 +626,11 @@
     const cel = A.celContenido;
     const mods = todos.filter(m => m.celula === cel);
     const cuenta = id => todos.filter(m => m.celula === id).length;
-    main.innerHTML = encabezado('Contenido', 'Cada aspirante ve el tronco común y luego solo los módulos de su célula.', '<button class="btn btn-primary" id="nuevo">' + icon('plus') + 'Nuevo módulo</button>') +
-      '<div class="seg" role="tablist">' + [[H.COMUN, 'Tronco común']].concat(A.celulas.map(c => [c.id, c.nombre])).map(([id, n]) =>
+    main.innerHTML = encabezado('Contenido', cel === H.COMUN ? 'Módulos base. En cada uno eliges qué células lo ven (por ejemplo, Admin y Office para todas menos Orders).' : 'Cada aspirante ve su base y luego solo los módulos de su célula.', '<button class="btn btn-primary" id="nuevo">' + icon('plus') + 'Nuevo módulo</button>') +
+      '<div class="seg" role="tablist">' + [[H.COMUN, 'Base · para todos']].concat(A.celulas.map(c => [c.id, c.nombre])).filter(([id]) => !A.celActiva || id === H.COMUN || id === A.celActiva).map(([id, n]) =>
         '<button role="tab" data-cel="' + esc(id) + '" class="' + (id === cel ? 'active' : '') + '" aria-selected="' + (id === cel) + '">' + esc(n) + ' <span class="num" style="opacity:.6">' + cuenta(id) + '</span></button>').join('') + '</div>' +
       '<div class="mod-list" id="mods">' + (mods.length ? mods.map((m, i) =>
-        '<div class="mod-card"><span class="idx num">' + String(i + 1).padStart(2, '0') + '</span><div class="stack-sm" style="gap:2px;min-width:0"><b>' + esc(m.titulo) + '</b><span class="small muted">' + m.lecciones.length + ' lecciones · ' + m.lecciones.filter(l => l.youtube).length + ' videos · ' + ((m.examen && m.examen.preguntas.length) || 0) + ' preguntas de examen</span></div>' +
+        '<div class="mod-card"><span class="idx num">' + String(i + 1).padStart(2, '0') + '</span><div class="stack-sm" style="gap:2px;min-width:0"><b>' + esc(m.titulo) + '</b>' + (m.celula === H.COMUN ? '<span class="small" style="color:var(--brand-text);font-weight:600">' + esc(quienVe(m)) + '</span>' : '') + '<span class="small muted">' + m.lecciones.length + ' lecciones · ' + m.lecciones.filter(l => l.youtube).length + ' videos · ' + ((m.examen && m.examen.preguntas.length) || 0) + ' preguntas de examen</span></div>' +
         '<div class="row" style="gap:6px"><button class="icon-btn" data-mv="-1" data-i="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>' + icon('up') + '</button><button class="icon-btn" data-mv="1" data-i="' + i + '" aria-label="Bajar"' + (i === mods.length - 1 ? ' disabled' : '') + '>' + icon('down') + '</button>' +
         '<button class="btn btn-secondary btn-sm" data-edit="' + esc(m._id) + '">' + icon('edit') + 'Editar</button></div></div>').join('')
         : '<div class="card empty">' + icon('book') + '<p>' + esc(nombreCel(cel)) + ' todavía no tiene módulos.</p><button class="btn btn-primary btn-sm" id="nuevo2">' + icon('plus') + 'Crear el primero</button></div>') + '</div>' +
@@ -636,6 +647,14 @@
     }));
   }
 
+  // Módulos base: qué células los ven (vacío = todas)
+  function quienVe(m) {
+    const p = m.paraCelulas || [];
+    if (!p.length) return 'Lo ven todas las células';
+    const fuera = A.celulas.filter(c => !p.includes(c.id));
+    if (fuera.length && fuera.length <= 2) return 'Lo ven todas menos ' + fuera.map(c => c.nombre).join(' y ');
+    return 'Lo ve: ' + p.map(nombreCel).join(', ');
+  }
   function editorModulo(original) {
     const m = JSON.parse(JSON.stringify(original));
     m.examen = m.examen || { preguntas: [] };
@@ -648,7 +667,9 @@
       main.innerHTML = '<div><button class="btn btn-ghost btn-sm" id="volver">' + icon('left') + 'Módulos de ' + esc(nombreCel(m.celula)) + '</button></div>' +
         encabezado(m._id ? 'Editar módulo' : 'Nuevo módulo', esc(nombreCel(m.celula))) +
         '<div class="card stack"><div class="field"><label for="m-t">Título del módulo</label><input class="input" id="m-t" value="' + esc(m.titulo) + '" placeholder="Ej. Pagos y reembolsos"></div>' +
-        '<div class="field"><label for="m-d">Descripción corta</label><input class="input" id="m-d" value="' + esc(m.descripcion) + '" placeholder="Qué aprende el aspirante en este módulo"></div></div>' +
+        '<div class="field"><label for="m-d">Descripción corta</label><input class="input" id="m-d" value="' + esc(m.descripcion) + '" placeholder="Qué aprende el aspirante en este módulo"></div>' +
+        (m.celula === H.COMUN ? '<div class="field"><span class="label-like">¿Qué células ven este módulo?</span><span class="hint">Si no marcas ninguna, lo ven todas. Ejemplo: Admin y Office para todas menos Orders; Panel Zupper solo para Orders.</span><div class="checks" id="m-cels">' +
+          A.celulas.map(c => '<label class="check-chip"><input type="checkbox" value="' + esc(c.id) + '"' + ((m.paraCelulas || []).includes(c.id) ? ' checked' : '') + '>' + esc(c.nombre) + '</label>').join('') + '</div></div>' : '') + '</div>' +
         '<div class="row-between"><h2>Lecciones</h2><button class="btn btn-secondary btn-sm" id="add-l">' + icon('plus') + 'Agregar lección</button></div>' +
         '<div class="stack" id="lecs">' + (m.lecciones.length ? '' : '<p class="muted small">Sin lecciones.</p>') + '</div>' +
         '<div class="row-between"><div class="stack-sm" style="gap:2px"><h2>Examen</h2><span class="small muted">Selección simple · nota mínima ' + A.reglas.notaMinima + '% · ' + A.reglas.intentosMax + ' intentos</span></div><button class="btn btn-secondary btn-sm" id="add-e">' + icon('plus') + 'Agregar pregunta</button></div>' +
@@ -657,6 +678,7 @@
 
       main.querySelector('#m-t').addEventListener('input', e => { m.titulo = e.target.value; marcar(); });
       main.querySelector('#m-d').addEventListener('input', e => { m.descripcion = e.target.value; marcar(); });
+      const mc = main.querySelector('#m-cels'); if (mc) mc.addEventListener('change', () => { m.paraCelulas = [...mc.querySelectorAll('input:checked')].map(x => x.value); marcar(); });
       const lecs = main.querySelector('#lecs');
       m.lecciones.forEach((l, i) => lecs.appendChild(bloqueLeccion(l, i)));
       const exs = main.querySelector('#exs');
@@ -937,6 +959,7 @@
     let r;
     try { r = await call('simResultados'); } catch (e) { return manejar(e); }
     if (A.tab !== 'simulador') return;
+    if (A.celActiva && A.celActiva !== H.COMUN) r.filas = r.filas.filter(f => f.celula === A.celActiva);
     const c = r.config;
     const porRevisar = r.filas.reduce((t, f) => t + f.pendientes, 0);
     main.innerHTML = encabezado('Simulador de tickets', 'Bandeja tipo Zendesk + Panel de órdenes. Revisa cómo atendió cada aspirante y califica las respuestas escritas con «Otro».',

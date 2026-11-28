@@ -21,3 +21,9 @@ En **Boost** el aspirante encuentra actividades cortas que puede practicar cuand
 - **Archivos:**
   - Nuevos: `js/boost.js` y `js/boost-contenido.js`.
   - Modificados: `js/handlers.js` (acción `boostActividad` y lista `BOOST_ACTIVIDADES`), `js/app.js`, `js/admin.js`, `css/styles.css` e `index.html`.
+
+## Práctica en herramientas (v15)
+
+- **Historial de movimientos** (solo Payments): el aspirante lee la wallet de un conductor, como en Service Providers › Action, y toca la fila que le piden (ganancia del viaje, efectivo, pago de deuda, liquidación, Store, incidencia).
+- Datos inventados, en `js/boost-contenido.js` › `historial`.
+- Una actividad puede limitarse a una célula con `celula: 'PAYMENTS'` en `BOOST_ACTIVIDADES` (js/handlers.js).
