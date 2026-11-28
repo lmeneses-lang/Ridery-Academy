@@ -51,3 +51,27 @@ Sirve para quien arma la formación por primera vez (analista o supervisor): le 
   - las preguntas quedan como el examen del módulo;
   - vuelve a la lista de piezas.
 - **Para cambiar las duraciones, los temas o las preguntas de ejemplo**, edita `js/armar-guia.js`.
+
+## Chucho (v18)
+
+Asistente que aparece cuando alguien se queda indeciso en el panel. Todo está en `js/chucho.js`; `js/admin.js` le pasa el contexto y cómo guardar.
+
+- **Cuándo aparece:** si pasan 30 segundos sin un clic ni una tecla, o si la persona se devuelve 3 veces en menos de 45 segundos. Sale abajo a la derecha: «Hola, soy Chucho. ¿No sabes qué hacer aquí? Púlsame…».
+  - El texto depende de la pantalla. Por ejemplo, en las piezas de Payments dice «¿No sabes qué armar de Payments?».
+  - Con «Ahora no» no vuelve a salir en esa pantalla.
+- **Al pulsarlo** se abre a pantalla completa:
+  - a la izquierda, la conversación;
+  - a la derecha, «Tu módulo», que se va armando con cada respuesta.
+- **Saluda con un chiste y pregunta qué quieres hacer:**
+  - Tengo un video y quiero subirlo.
+  - Quiero armar un módulo y no sé qué grabar: dice la duración, qué incluir y las reglas, y puede copiar la guía.
+  - Quiero agregar preguntas a un módulo.
+  - Otra cosa: lleva a postulaciones, chats, reglas, etc.
+- **Sabe dónde estabas.** Si estabas en Payments o en una pieza, pregunta «¿Es para Payments?» o «¿Es esa?».
+- **Arma el módulo pidiendo una cosa a la vez:**
+  1. el enlace (lo valida);
+  2. el título (sugiere uno);
+  3. la descripción (sugiere una);
+  4. las preguntas, de una en una: la pregunta, la correcta, 3 incorrectas y el porqué. La correcta queda en una posición al azar.
+- **Antes de guardar** deja cambiar el título o la descripción, o quitar la última pregunta. Si la pieza ya existía, la completa.
+- **Para cambiar los chistes**, edita `CHISTES` al inicio de `js/chucho.js`. El dibujo de Chucho es la función `avatar()`.

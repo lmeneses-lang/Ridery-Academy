@@ -82,6 +82,7 @@
       A.usuario = r.yo.nombre || r.yo.usuario;
       if (!TABS_ROL[A.yo.perfil].includes(A.tab)) A.tab = TABS_ROL[A.yo.perfil][0];
       A.guiado = true;   // al abrir el panel: «¿Qué quieres hacer hoy?»
+      iniciarChucho();
       shell(); if (A.guiado) guiado([]); else abrir(A.tab);
       call('chats').then(x => pintarBadge(x.noLeidos), () => {});
       A.boostNombres = { ruta: '¿Dónde lo busco?', pares: 'Pares de memoria', flash: 'Flash de procesos', redaccion: 'Redacción', minuto: 'Respuesta en 1 minuto', esto: '¿Esto o esto?', frases: 'Frases prohibidas', triage: 'Triage de prioridades', tono: 'Tono del cliente' };
@@ -203,7 +204,7 @@
     }));
   }
   // Dirección del movimiento entre pasos: adelante entra desde la derecha, atrás desde la izquierda
-  function dirGuia(sel) { const d = sel.length >= (A.guiaLen || 0) ? 'fwd' : 'back'; A.guiaLen = sel.length; return d; }
+  function dirGuia(sel) { const d = sel.length >= (A.guiaLen || 0) ? 'fwd' : 'back'; A.guiaLen = sel.length; if (d === 'back' && window.ElxChucho) ElxChucho.volvio(); return d; }
   function pasoGuia(sel, pregunta, ayuda, ops, alElegir) {
     guiaCrumbs(sel);
     const cartas = !sel.length;   // la primera pregunta (3 opciones) va en tarjetas flotantes; las demás, en lista
@@ -229,6 +230,56 @@
     document.body.appendChild(w);
     setTimeout(() => { w.remove(); if (A.guiado) guiado(destino || []); }, reducirMov() ? 900 : 1700);
   }
+  /* ---------- Chucho: aparece si te quedas indeciso y arma el módulo contigo ---------- */
+  function contextoChucho() {
+    const c = { zona: 'inicio', cel: null, celNombre: '', pieza: null };
+    if (A.guiado) {
+      const s = A.guiaSel || [], v = k => (s.find(x => x.k === k) || {}).v;
+      if (s.length) c.zona = s[0].k === 'armar' ? 'armar' : s[0].k === 'formacion' ? 'formacion' : s[0].k;
+      const que = v('que');
+      c.cel = que === 'base' || (s[1] && s[1].k === 'quien') ? H.COMUN : v('cel') || null;
+      c.pieza = v('pieza') || null;
+    } else {
+      const g = grupoDe(A.tab);
+      c.zona = !g ? 'inicio' : g[0] === 'formacion' ? 'formacion' : g[0] === 'personas' || g[0] === 'evaluacion' ? 'aspirantes' : 'panel';
+      if (A.tab === 'contenido') c.cel = A.celContenido || null;
+    }
+    if (c.cel) c.celNombre = c.cel === H.COMUN ? 'la base' : nombreCel(c.cel);
+    c.clave = [A.guiado ? 'g' : 'm', c.zona, c.cel, c.pieza, A.guiado ? (A.guiaSel || []).length : A.tab].join('|');
+    return c;
+  }
+  function iniciarChucho() {
+    if (!window.ElxChucho || A.chuchoListo) return; A.chuchoListo = true;
+    const todosMods = async () => (await call('modulos', {})).modulos;
+    const DEST = [['aspirantes', 'Revisar postulaciones'], ['assessment', 'Responder chats de Assessment'], ['simulador', 'Ver el simulador de tickets'], ['metricas', 'Ver cómo van los aspirantes'], ['contenido', 'Ver los módulos (Contenido)'], ['boost', 'Boost'], ['test', 'El formulario de postulación'], ['ajustes', 'Reglas: nota mínima, intentos, % de video'], ['celulas', 'Células'], ['usuarios', 'Usuarios del panel']];
+    ElxChucho.iniciar({
+      contexto: contextoChucho, usuario: () => A.usuario, COMUN: H.COMUN, celulas: () => A.celulas,
+      puedeEditar: () => TABS_ROL[A.yo.perfil].includes('contenido'),
+      piezas: async (cel, nombre) => { const t = await todosMods(); return { piezas: piezasDe(cel === H.COMUN ? 'base' : 'celula', nombre), mods: t.filter(m => m.celula === cel) }; },
+      modulos: async cel => (await todosMods()).filter(m => m.celula === cel),
+      moduloDePieza, estado: estadoPieza, textoGuia,
+      destinos: () => DEST.filter(d => TABS_ROL[A.yo.perfil].includes(d[0])).map(d => ({ k: d[0], t: d[1] })),
+      ir: tab => { dirty = false; if (A.guiado) guiaCrumbs([], (DEST.find(d => d[0] === tab) || [])[1]); abrir(tab); },
+      guardar: async P => {
+        let m;
+        if (P.existente) {
+          m = JSON.parse(JSON.stringify(P.existente));
+          m.titulo = P.titulo; m.descripcion = P.descripcion;
+          if (!m.lecciones.length) m.lecciones.push({ titulo: P.titulo, youtube: '', contenido: '', imagenes: [] });
+          if (P.youtube) m.lecciones[0].youtube = P.youtube;
+          if (!m.lecciones[0].contenido) m.lecciones[0].contenido = P.descripcion;
+          m.examen = { preguntas: P.preguntas };
+        } else {
+          const pz = P.pieza || {};
+          m = { celula: P.cel, titulo: P.titulo, descripcion: P.descripcion, lecciones: [{ titulo: P.titulo, youtube: P.youtube, contenido: P.descripcion, imagenes: [] }], examen: { preguntas: P.preguntas } };
+          if (P.cel === H.COMUN) m.paraCelulas = pz.para === 'menos:ORDERS' ? A.celulas.map(c => c.id).filter(id => id !== 'ORDERS') : Array.isArray(pz.para) ? pz.para : [];
+        }
+        return call('guardarModulo', { modulo: m });
+      },
+      alTerminar: () => { dirty = false; if (A.guiado) guiado(A.guiaSel || []); else abrir(A.tab); }
+    });
+  }
+
   /* ---------- Armar paso a paso: estructura, qué grabar y preguntas de práctica ---------- */
   const conCel = (t, cel) => String(t || '').split('{cel}').join(cel);
   function piezasDe(tipo, celNombre) {
@@ -345,6 +396,7 @@
   }
   async function guiado(sel) {
     if (A.parar) { A.parar(); A.parar = null; }
+    A.guiaSel = sel;
     dirty = false;
     const permitido = o => !o.tab || TABS_ROL[A.yo.perfil].includes(o.tab);
     const sig = o => guiado(sel.concat([{ k: o.k, t: o.t, v: o.v }]));
