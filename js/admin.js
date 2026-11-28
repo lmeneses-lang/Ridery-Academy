@@ -95,7 +95,7 @@
       (A.yo.principal ? '' : '<button id="mi-clave">' + icon('lock') + 'Cambiar mi clave</button>') + '<button id="salir">' + icon('out') + 'Salir</button></div></div></header>' +
       (A.guiado
         ? '<div class="admin guiado"><div class="guia-bar"><nav class="guia-crumbs" id="guia-crumbs" aria-label="Paso a paso"></nav><button class="btn btn-secondary btn-sm" id="a-manual">' + icon('gear') + 'Salir del paso a paso<span class="hide-sm"> · configurar manual</span></button><div class="guia-prog"><i id="guia-prog"></i></div></div><main class="admin-main" id="main"></main></div>'
-        : '<div class="admin"><nav class="admin-nav" aria-label="Secciones"><button class="nav-guia" id="a-guia">' + icon('bolt') + '¿Qué quieres hacer hoy?<small>Paso a paso</small></button>' +
+        : '<div class="admin"><nav class="admin-nav" aria-label="Secciones"><button class="nav-guia" id="a-guia">' + icon('bolt') + '¿Qué quieres hacer hoy?<small>Paso a paso</small></button><button class="nav-armar" id="a-armar">' + icon('plus') + 'Armar la base o una célula</button>' +
           '<div class="nav-cel"><label class="small muted" for="nav-cel">Trabajando en</label><select class="select" id="nav-cel"><option value="">Todas las células</option><option value="' + H.COMUN + '"' + (A.celActiva === H.COMUN ? ' selected' : '') + '>Base · para todos</option>' + opcionesCel(A.celActiva) + '</select></div>' +
           GRUPOS.map(g => { const subs = g[3].filter(x => TABS_ROL[A.yo.perfil].includes(x[0])); if (!subs.length) return '';
             return '<div class="nav-grupo" data-grupo="' + g[0] + '"><button class="nav-g" data-g="' + g[0] + '">' + icon(g[2]) + g[1] + (g[0] === 'evaluacion' ? '<span class="badge" data-badge hidden>0</span>' : '') + icon('chev', 'chev') + '</button><div class="nav-subs">' +
@@ -111,6 +111,10 @@
       if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
       dirty = false; A.guiado = true; if (A.parar) { A.parar(); A.parar = null; } shell(); guiado([]);
     });
+    const aArm = app.querySelector('#a-armar'); if (aArm) { if (!TABS_ROL[A.yo.perfil].includes('contenido')) aArm.remove(); else aArm.addEventListener('click', async () => {
+      if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
+      dirty = false; A.guiado = true; if (A.parar) { A.parar(); A.parar = null; } shell(); guiado([{ k: 'armar', t: 'Armar paso a paso' }]);
+    }); }
     const aMan = app.querySelector('#a-manual'); if (aMan) aMan.addEventListener('click', async () => {
       if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
       dirty = false; A.guiado = false; const t = A.tab; shell(); abrir(TABS_ROL[A.yo.perfil].includes(t) ? t : TABS_ROL[A.yo.perfil][0]);
@@ -162,6 +166,7 @@
       { k: 'panel', t: 'Ajustar el panel', d: 'Formulario, Boost, reglas, células y usuarios', i: 'gear' }
     ],
     formacion: [
+      { k: 'armar', t: 'Armar la base o una célula desde cero', d: 'Te decimos qué grabar, cuánto debe durar y qué preguntas poner', i: 'bolt' },
       { k: 'video', t: 'Agregar o cambiar un video', d: 'Pegas el enlace de YouTube en la lección que elijas', i: 'play' },
       { k: 'texto', t: 'Cambiar el texto o las imágenes de una lección', i: 'edit' },
       { k: 'leccion', t: 'Agregar una lección nueva a un módulo', i: 'plus' },
@@ -218,11 +223,125 @@
   }
   const reducirMov = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   // Check que se dibuja al guardar desde el paso a paso; luego vuelve a «¿Qué quieres hacer hoy?»
-  function guardadoGuia(texto) {
+  function guardadoGuia(texto, destino, volverTxt) {
     const w = document.createElement('div'); w.className = 'guia-ok'; w.setAttribute('role', 'status');
-    w.innerHTML = '<div class="guia-ok-c"><svg width="72" height="72" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="none" stroke="#38CEA6" stroke-width="4"/><path d="M19 31l7 7 15-15" fill="none" stroke="#0F111E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>' + esc(texto) + '</b><span>Volviendo a «¿Qué quieres hacer hoy?»…</span></div>';
+    w.innerHTML = '<div class="guia-ok-c"><svg width="72" height="72" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="none" stroke="#38CEA6" stroke-width="4"/><path d="M19 31l7 7 15-15" fill="none" stroke="#0F111E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>' + esc(texto) + '</b><span>' + esc(volverTxt || 'Volviendo a «¿Qué quieres hacer hoy?»…') + '</span></div>';
     document.body.appendChild(w);
-    setTimeout(() => { w.remove(); if (A.guiado) guiado([]); }, reducirMov() ? 900 : 1700);
+    setTimeout(() => { w.remove(); if (A.guiado) guiado(destino || []); }, reducirMov() ? 900 : 1700);
+  }
+  /* ---------- Armar paso a paso: estructura, qué grabar y preguntas de práctica ---------- */
+  const conCel = (t, cel) => String(t || '').split('{cel}').join(cel);
+  function piezasDe(tipo, celNombre) {
+    const G = window.ElxArmar || { base: [], celula: [] };
+    const lista = (tipo === 'base' ? G.base : G.celula).map(x => JSON.parse(conCel(JSON.stringify(x), celNombre)));
+    return lista.concat([{ id: 'otro', titulo: '', minutos: '3 a 6', otro: true, para: [], objetivo: 'Explicar un tema o proceso que no está en la lista.',
+      incluir: ['Para qué sirve el tema y cuándo lo va a usar el aspirante.', 'El paso a paso en la herramienta, mostrando cada clic.', 'Un ejemplo real (con datos de prueba).', 'Un resumen de 3 ideas al final.'], descripcion: '', ejemplos: [] }]);
+  }
+  const moduloDePieza = (pz, mods) => pz.otro ? null : mods.find(m => m.titulo.trim().toLowerCase() === pz.titulo.trim().toLowerCase());
+  function estadoPieza(m) { if (!m) return 'Por armar'; const l = m.lecciones[0]; if (!l || !l.youtube) return 'Le falta el video'; if (!(m.examen && m.examen.preguntas && m.examen.preguntas.length)) return 'Le faltan preguntas'; return 'Listo'; }
+  function textoGuia(pz) {
+    const G = window.ElxArmar || { reglas: [], preguntas: [] };
+    return 'GUÍA PARA GRABAR · ' + (pz.titulo || 'Tema nuevo') + '\nDuración: ' + pz.minutos + ' minutos\nObjetivo: ' + pz.objetivo + '\n\nQué debe incluir:\n' + pz.incluir.map((x, i) => (i + 1) + '. ' + x).join('\n') +
+      '\n\nReglas para todos los videos:\n' + G.reglas.map(x => '- ' + x).join('\n') + '\n\nPreguntas de práctica:\n' + G.preguntas.map(x => '- ' + x).join('\n');
+  }
+  async function armar(sel) {
+    const G = window.ElxArmar || { reglas: [], preguntas: [] };
+    const sig = o => guiado(sel.concat([{ k: o.k, t: o.t, v: o.v }]));
+    const elegido = k => (sel.find(x => x.k === k) || {}).v;
+    if (sel.length === 1) return pasoGuia(sel, '¿Qué quieres armar?', 'Te decimos qué estructura lleva, qué grabar y cuánto debe durar cada video. Al final agregas el video, una descripción breve y preguntas de práctica.', [
+      { k: 'que', v: 'base', t: 'Lo general: la base que ven todos', d: 'Ridery, Admin, Office y Panel Zupper (solo Orders)', i: 'users' },
+      { k: 'que', v: 'celula', t: 'La formación de una célula', d: 'Bienvenida, proceso principal, casos comunes y escalamientos', i: 'tag' }], sig);
+    let todos;
+    try { main.innerHTML = '<div class="loading"><div class="spinner"></div></div>'; todos = (await call('modulos', {})).modulos; } catch (e) { return manejar(e); }
+    const tipo = elegido('que');
+    const cel = tipo === 'base' ? H.COMUN : elegido('cel');
+    if (cel == null) return pasoGuia(sel, '¿Qué célula vas a armar?', '', A.celulas.map(c => ({ k: 'cel', v: c.id, t: c.nombre, i: 'tag', pill: todos.filter(m => m.celula === c.id).length + ' módulos' })).sort((a, b) => (b.v === A.celActiva) - (a.v === A.celActiva)), sig);
+    const celNombre = tipo === 'base' ? 'la base' : nombreCel(cel);
+    const mods = todos.filter(m => m.celula === cel);
+    const piezas = piezasDe(tipo, celNombre);
+    const piezaId = elegido('pieza');
+    const nivelPiezas = sel.findIndex(x => x.k === 'pieza');
+    if (!piezaId) {
+      const ops = piezas.map((pz, i) => ({ k: 'pieza', v: pz.id, t: pz.otro ? 'Otro tema' : (i + 1) + '. ' + pz.titulo, i: pz.otro ? 'plus' : 'play',
+        d: pz.otro ? 'Un tema o proceso que no está en la lista' : 'Video de ' + pz.minutos + ' min · ' + pz.objetivo, pill: pz.otro ? '' : estadoPieza(moduloDePieza(pz, mods)) }));
+      return pasoGuia(sel, tipo === 'base' ? '¿Qué quieres mostrar de lo general?' : '¿Qué quieres mostrar de ' + celNombre + '?',
+        tipo === 'base' ? 'Así va la base, en este orden. Cada pieza es un módulo: un video, una descripción breve y preguntas de práctica.' : 'Así va la formación de una célula, en este orden. Cada pieza es un módulo: un video, una descripción breve y preguntas de práctica.', ops, sig);
+    }
+    const pz = piezas.find(x => x.id === piezaId); if (!pz) return guiado(sel.slice(0, -1));
+    const existente = moduloDePieza(pz, mods);
+    const destino = sel.slice(0, nivelPiezas);
+    if (!elegido('form')) {
+      // Guía para grabar
+      guiaCrumbs(sel);
+      main.innerHTML = '<div class="guia guia-' + dirGuia(sel) + ' armar"><div class="stack-sm guia-cab" style="gap:4px"><span class="eyebrow">Antes de grabar</span><h1>' + esc(pz.titulo || 'Un tema nuevo') + '</h1><p class="muted">' + esc(pz.objetivo) + '</p></div>' +
+        '<div class="armar-datos"><div class="armar-dato"><span class="guia-ic">' + icon('timer') + '</span><span><small>Duración</small><b>' + esc(pz.minutos) + ' minutos</b></span></div><div class="armar-dato"><span class="guia-ic">' + icon('play') + '</span><span><small>Formato</small><b>Pantalla + tu voz</b></span></div><div class="armar-dato"><span class="guia-ic">' + icon('quiz') + '</span><span><small>Preguntas</small><b>3 a 5</b></span></div></div>' +
+        '<div class="card stack armar-bloque"><h2>' + icon('list') + 'Qué debe incluir el video</h2><ol class="armar-ol">' + pz.incluir.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></div>' +
+        '<div class="card stack armar-bloque"><h2>' + icon('alert') + 'Reglas para todos los videos</h2><ul class="armar-ul">' + G.reglas.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+        '<div class="card stack armar-bloque"><h2>' + icon('quiz') + 'Después agregas</h2><ul class="armar-ul"><li>El enlace del video.</li><li>Una descripción breve: qué aprende el aspirante.</li>' + G.preguntas.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul></div>' +
+        '<div class="row armar-acciones"><button class="btn btn-primary" data-ya>Ya tengo el video, sigamos' + icon('right') + '</button><button class="btn btn-secondary" data-copiar>' + icon('file') + 'Copiar la guía para quien graba</button><button class="btn btn-ghost" data-despues>Lo grabo después</button></div></div>';
+      main.querySelector('[data-ya]').addEventListener('click', () => guiado(sel.concat([{ k: 'form', t: 'Video y preguntas', v: 1 }])));
+      main.querySelector('[data-despues]').addEventListener('click', () => guiado(destino));
+      main.querySelector('[data-copiar]').addEventListener('click', async () => { try { await navigator.clipboard.writeText(textoGuia(pz)); toast('Guía copiada: pégala en Slack o WhatsApp a quien va a grabar'); } catch (e) { toast('No se pudo copiar. Selecciona el texto y cópialo a mano.', 'bad'); } });
+      window.scrollTo(0, 0); return;
+    }
+    // Formulario: video, descripción breve y preguntas de práctica
+    guiaCrumbs(sel);
+    const l0 = existente && existente.lecciones[0];
+    const f = { titulo: existente ? existente.titulo : pz.titulo, youtube: (l0 && l0.youtube) || '', descripcion: existente ? (existente.descripcion || (l0 && l0.contenido) || '') : pz.descripcion,
+      preguntas: existente && existente.examen && existente.examen.preguntas ? JSON.parse(JSON.stringify(existente.examen.preguntas)) : [] };
+    const vacia = () => ({ texto: '', opciones: ['', '', '', ''], correcta: 0, explicacion: '' });
+    if (!f.preguntas.length) f.preguntas.push(vacia());
+    const ytTxt = u => !u ? 'Pega el enlace de YouTube (puede ser «No listado»).' : youtubeId(u) ? '<span style="color:var(--ok)">✓ Video detectado. El aspirante debe ver el ' + A.reglas.porcentajeVideo + '% para continuar.</span>' : '<span style="color:var(--bad)">No reconozco ese enlace. Copia la URL del video desde YouTube.</span>';
+    const pintar = (primera) => {
+      const n = f.preguntas.filter(p => p.texto.trim()).length;
+      main.innerHTML = '<div class="guia' + (primera ? ' guia-' + dirGuia(sel) : '') + ' armar"><div class="stack-sm guia-cab" style="gap:4px"><span class="eyebrow">Último paso</span><h1>Video, descripción y preguntas</h1><p class="muted">' + (existente ? 'Este módulo ya existe: lo que cambies aquí lo actualiza.' : 'Se crea el módulo en ' + esc(tipo === 'base' ? 'la base' : nombreCel(cel)) + ', al final de la lista.') + '</p></div>' +
+        '<div class="card stack"><div class="field"><label for="ar-t">Título del módulo</label><input class="input" id="ar-t" value="' + esc(f.titulo) + '" placeholder="Ej. Cuentas bancarias de conductores"></div>' +
+        '<div class="field"><label for="ar-y">Enlace del video</label><input class="input" id="ar-y" value="' + esc(f.youtube) + '" placeholder="https://www.youtube.com/watch?v=…"><span class="hint" id="ar-yh">' + ytTxt(f.youtube) + '</span></div>' +
+        '<div class="field"><label for="ar-d">Descripción breve</label><textarea class="textarea" id="ar-d" rows="3" placeholder="Qué aprende el aspirante en este video, en 1 o 2 frases.">' + esc(f.descripcion) + '</textarea></div></div>' +
+        '<div class="row-between"><div class="stack-sm" style="gap:2px"><h2>Preguntas de práctica</h2><span class="small muted">Sobre lo que se dice en el video, para ver si prestó atención. Aprueba con ' + A.reglas.notaMinima + '%.</span></div><span class="pill ' + (n >= 3 ? 'pill-ok' : 'pill-warn') + '">' + n + (n === 1 ? ' pregunta' : ' preguntas') + (n >= 3 ? ' ✓' : ' · recomendadas 3 a 5') + '</span></div>' +
+        '<div class="stack" id="ar-ps">' + f.preguntas.map((p, i) => '<div class="card stack armar-p" data-p="' + i + '"><div class="row-between"><b>Pregunta ' + (i + 1) + '</b><button class="icon-btn" data-del="' + i + '" aria-label="Quitar pregunta">' + icon('trash') + '</button></div>' +
+          '<input class="input" data-k="texto" value="' + esc(p.texto) + '" placeholder="Ej. ¿Dónde buscas el ID de un conductor?">' +
+          '<div class="armar-ops">' + p.opciones.map((o, j) => '<label class="armar-op' + (j === p.correcta ? ' ok' : '') + '"><input type="radio" name="ok-' + i + '" data-ok="' + j + '"' + (j === p.correcta ? ' checked' : '') + ' aria-label="Marcar como correcta"><input class="input" data-op="' + j + '" value="' + esc(o) + '" placeholder="Opción ' + String.fromCharCode(65 + j) + '"></label>').join('') + '</div>' +
+          '<span class="small muted">Marca el círculo de la respuesta correcta.</span><input class="input" data-k="explicacion" value="' + esc(p.explicacion || '') + '" placeholder="Por qué es la correcta (lo lee el aspirante al terminar)"></div>').join('') + '</div>' +
+        '<div class="row"><button class="btn btn-secondary btn-sm" id="ar-add">' + icon('plus') + 'Agregar pregunta</button>' + (pz.ejemplos && pz.ejemplos.length && n < 3 ? '<button class="btn btn-ghost btn-sm" id="ar-ej">' + icon('bolt') + 'Usar las preguntas de ejemplo de la guía</button>' : '') + '</div>' +
+        '<div class="sticky-submit"><button class="btn btn-ghost" id="ar-guia">' + icon('left') + 'Ver la guía otra vez</button><button class="btn btn-primary" id="ar-save">' + icon('check') + 'Guardar módulo</button></div></div>';
+      const $ = q => main.querySelector(q);
+      $('#ar-t').addEventListener('input', e => { f.titulo = e.target.value; dirty = true; });
+      $('#ar-y').addEventListener('input', e => { f.youtube = e.target.value.trim(); $('#ar-yh').innerHTML = ytTxt(f.youtube); dirty = true; });
+      $('#ar-d').addEventListener('input', e => { f.descripcion = e.target.value; dirty = true; });
+      main.querySelectorAll('.armar-p').forEach(c => { const p = f.preguntas[Number(c.dataset.p)];
+        c.querySelectorAll('[data-k]').forEach(x => x.addEventListener('input', () => { p[x.dataset.k] = x.value; dirty = true; }));
+        c.querySelectorAll('[data-op]').forEach(x => x.addEventListener('input', () => { p.opciones[Number(x.dataset.op)] = x.value; dirty = true; }));
+        c.querySelectorAll('[data-ok]').forEach(x => x.addEventListener('change', () => { p.correcta = Number(x.dataset.ok); c.querySelectorAll('.armar-op').forEach((lb, j) => lb.classList.toggle('ok', j === p.correcta)); dirty = true; }));
+      });
+      main.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => { f.preguntas.splice(Number(b.dataset.del), 1); if (!f.preguntas.length) f.preguntas.push(vacia()); dirty = true; pintar(); }));
+      $('#ar-add').addEventListener('click', () => { f.preguntas.push(vacia()); dirty = true; pintar(); const ps = main.querySelectorAll('.armar-p'); const u = ps[ps.length - 1]; u.scrollIntoView({ behavior: 'smooth', block: 'center' }); u.querySelector('[data-k="texto"]').focus({ preventScroll: true }); });
+      const ej = $('#ar-ej'); if (ej) ej.addEventListener('click', () => { const ya = new Set(f.preguntas.map(p => p.texto.trim().toLowerCase())); f.preguntas = f.preguntas.filter(p => p.texto.trim()).concat(JSON.parse(JSON.stringify(pz.ejemplos)).filter(p => !ya.has(p.texto.trim().toLowerCase()))); dirty = true; pintar(); toast('Listo: revísalas y ajústalas a lo que dice tu video'); });
+      $('#ar-guia').addEventListener('click', async () => { if (dirty && !await confirmar({ titulo: '¿Volver a la guía?', texto: 'Perderás lo que escribiste aquí.', ok: 'Volver', peligro: true })) return; dirty = false; guiado(sel.slice(0, -1)); });
+      $('#ar-save').addEventListener('click', async () => {
+        if (!f.titulo.trim()) { $('#ar-t').focus(); return toast('Ponle título al módulo.', 'bad'); }
+        const preguntas = f.preguntas.filter(p => p.texto.trim() || p.opciones.some(o => o.trim()));
+        if (!f.youtube && !await confirmar({ titulo: '¿Guardar sin video?', texto: 'Puedes pegar el enlace después desde «Agregar o cambiar un video».', ok: 'Guardar sin video' })) return;
+        if (preguntas.length < 3 && !await confirmar({ titulo: 'Tienes ' + preguntas.length + (preguntas.length === 1 ? ' pregunta' : ' preguntas'), texto: 'Recomendamos 3 a 5 para saber si prestó atención. ¿Guardar así?', ok: 'Guardar así' })) return;
+        let m;
+        if (existente) {
+          m = JSON.parse(JSON.stringify(existente));
+          m.titulo = f.titulo.trim(); m.descripcion = f.descripcion.trim().slice(0, 400);
+          if (!m.lecciones.length) m.lecciones.push({ titulo: f.titulo.trim(), youtube: '', contenido: '', imagenes: [] });
+          m.lecciones[0].youtube = f.youtube; if (!m.lecciones[0].contenido) m.lecciones[0].contenido = f.descripcion.trim();
+          m.examen = { preguntas };
+        } else {
+          const para = pz.para === 'menos:ORDERS' ? A.celulas.map(c => c.id).filter(id => id !== 'ORDERS') : Array.isArray(pz.para) ? pz.para : [];
+          m = { celula: cel, titulo: f.titulo.trim(), descripcion: f.descripcion.trim().slice(0, 400), lecciones: [{ titulo: f.titulo.trim(), youtube: f.youtube, contenido: f.descripcion.trim(), imagenes: [] }], examen: { preguntas } };
+          if (cel === H.COMUN) m.paraCelulas = para;
+        }
+        const b = $('#ar-save'); b.disabled = true;
+        try { await call('guardarModulo', { modulo: m }); dirty = false; guardadoGuia('Módulo guardado', destino, 'Volviendo a las piezas de ' + celNombre + '…'); }
+        catch (e) { b.disabled = false; manejar(e); }
+      });
+      if (primera) window.scrollTo(0, 0);
+    };
+    pintar(true);
   }
   async function guiado(sel) {
     if (A.parar) { A.parar(); A.parar = null; }
@@ -231,10 +350,20 @@
     const sig = o => guiado(sel.concat([{ k: o.k, t: o.t, v: o.v }]));
     if (!sel.length) {
       const ops = GUIA.raiz.filter(o => o.k === 'formacion' ? permitido(o) : GUIA[o.k].some(permitido));
-      return pasoGuia(sel, '¿Qué quieres hacer hoy?', 'Elige una opción y te llevamos paso a paso. Si prefieres moverte solo, usa «Salir del paso a paso» arriba.', ops, sig);
+      pasoGuia(sel, '¿Qué quieres hacer hoy?', 'Elige una opción y te llevamos paso a paso. Si prefieres moverte solo, usa «Salir del paso a paso» arriba.', ops, sig);
+      if (permitido({ tab: 'contenido' })) {
+        let nuevo = false; try { nuevo = !Elx.Store.get('elx_armar_visto'); } catch (e) {}
+        const ban = document.createElement('button'); ban.className = 'armar-ban' + (nuevo ? ' nuevo' : '');
+        ban.innerHTML = '<span class="guia-ic">' + icon('bolt') + '</span><span class="grow"><b>¿Primera vez armando la base, una célula o un proceso?</b><span>Te guiamos: qué estructura lleva, qué grabar, cuánto debe durar y qué preguntas poner.</span></span>' + (nuevo ? '<span class="pill pill-brand">Nuevo</span>' : '') + '<span class="armar-cta">Pulsa aquí' + icon('right') + '</span>';
+        ban.addEventListener('click', () => { try { Elx.Store.set('elx_armar_visto', '1'); } catch (e) {} guiado([{ k: 'armar', t: 'Armar paso a paso' }]); });
+        main.querySelector('.guia').appendChild(ban);
+      }
+      return;
     }
+    if (sel[0].k === 'armar') return armar(sel);
     const grupo = sel[0].k;
     if (sel.length === 1) return pasoGuia(sel, PREGUNTA[grupo], '', GUIA[grupo].filter(permitido), o => {
+      if (o.k === 'armar') return guiado([{ k: 'armar', t: 'Armar paso a paso' }]);
       if (o.tab) { guiaCrumbs(sel, o.t); abrir(o.tab); if (!reducirMov() && main.animate) main.animate([{ opacity: 0, transform: 'translateX(48px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
       sig(o);
     });

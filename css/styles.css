@@ -909,3 +909,28 @@ body.embebido .topbar { display: none; }
   .guia-ok-c svg circle, .guia-ok-c svg path { animation: none; stroke-dashoffset: 0; }
 }
 @media (max-width: 640px) { .guia-carta { min-height: 0; } }
+
+/* ===== Armar paso a paso ===== */
+.armar-ban { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border: 1px dashed var(--verde); border-radius: 14px; background: var(--brand-soft); color: var(--fg); text-align: left; font: inherit; cursor: pointer; animation: guia-sube .5s cubic-bezier(.2,.8,.2,1) both .45s; transition: transform .25s, box-shadow .25s; }
+.armar-ban:hover { transform: translateY(-2px); box-shadow: 0 10px 26px rgba(15,17,30,.10); }
+.armar-ban b { display: block; } .armar-ban .grow span { display: block; color: var(--muted); font-size: .88rem; margin-top: 2px; }
+.armar-cta { display: flex; align-items: center; gap: 4px; font-weight: 700; color: var(--brand-text); white-space: nowrap; }
+.armar-cta .i { transition: transform .25s; } .armar-ban:hover .armar-cta .i { transform: translateX(4px); }
+.armar-ban.nuevo { border-style: solid; box-shadow: 0 0 0 0 rgba(56,206,166,.5); animation: guia-sube .5s cubic-bezier(.2,.8,.2,1) both .45s, armar-late 2.2s ease 1.2s 3; }
+@keyframes armar-late { 0% { box-shadow: 0 0 0 0 rgba(56,206,166,.45); } 70% { box-shadow: 0 0 0 12px rgba(56,206,166,0); } 100% { box-shadow: 0 0 0 0 rgba(56,206,166,0); } }
+.nav-armar { font-size: .86rem !important; color: var(--brand-text) !important; margin: -4px 0 8px; }
+.armar .card { animation: guia-sube .5s cubic-bezier(.2,.8,.2,1) both; }
+.armar .card:nth-of-type(2) { animation-delay: .06s; } .armar .card:nth-of-type(3) { animation-delay: .12s; } .armar .card:nth-of-type(4) { animation-delay: .18s; }
+.armar-datos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.armar-dato { display: flex; align-items: center; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; animation: guia-sube .5s cubic-bezier(.2,.8,.2,1) both .1s; }
+.armar-dato small { display: block; color: var(--muted); font-size: .78rem; } .armar-dato b { font-size: 1rem; }
+.armar-bloque h2 { display: flex; align-items: center; gap: 8px; font-size: 1.05rem; margin: 0; } .armar-bloque h2 .i { color: var(--brand-text); }
+.armar-ol, .armar-ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.45; }
+.armar-acciones { flex-wrap: wrap; }
+.armar-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.armar-op { display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 10px; border: 1px solid var(--line); border-radius: 10px; transition: border-color .2s, background .2s; }
+.armar-op.ok { border-color: var(--verde); background: var(--brand-soft); }
+.armar-op input[type=radio] { accent-color: var(--brand-text); width: 18px; height: 18px; flex: none; }
+.armar-op .input { border: 0; background: transparent; padding-left: 4px; }
+@media (max-width: 640px) { .armar-datos, .armar-ops { grid-template-columns: 1fr; } .armar-ban { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { .armar-ban, .armar .card, .armar-dato { animation: none !important; } }
