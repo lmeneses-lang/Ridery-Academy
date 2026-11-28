@@ -12,8 +12,16 @@
     ['aspirantes', 'Postulaciones', 'users'], ['assessment', 'Assessment', 'chat'], ['simulador', 'Simulador', 'play'], ['test', 'Formulario', 'list'], ['contenido', 'Contenido', 'book'],
     ['boost', 'Boost', 'bolt'], ['metricas', 'Métricas', 'chart'], ['usuarios', 'Usuarios', 'lock'], ['ajustes', 'Ajustes', 'gear']
   ];
+  // Menú agrupado: cada grupo tiene sus submódulos (se despliegan solo los del grupo abierto)
+  const GRUPOS = [
+    ['formacion', 'Formación', 'book', [['contenido', 'Contenido'], ['boost', 'Boost']]],
+    ['evaluacion', 'Assessment', 'chat', [['assessment', 'Chats'], ['simulador', 'Simulador']]],
+    ['personas', 'Aspirantes y equipo', 'users', [['aspirantes', 'Postulaciones'], ['test', 'Formulario'], ['metricas', 'Métricas'], ['usuarios', 'Usuarios del panel']]],
+    ['ajustes', 'Ajustes', 'gear', [['ajustes', 'Reglas'], ['celulas', 'Células']]]
+  ];
+  const grupoDe = tab => GRUPOS.find(g => g[3].some(x => x[0] === tab));
   // Qué ve cada rol en el menú (el servidor también valida cada acción)
-  const TABS_ROL = { admin: TABS.map(t => t[0]), reclutador: ['aspirantes', 'assessment', 'simulador', 'metricas'], calidad: ['aspirantes', 'assessment', 'simulador', 'metricas'] };
+  const TABS_ROL = { admin: TABS.map(t => t[0]).concat('celulas'), reclutador: ['aspirantes', 'assessment', 'simulador', 'metricas'], calidad: ['aspirantes', 'assessment', 'simulador', 'metricas'] };
   const ROL_NOMBRE = { admin: 'Admin', reclutador: 'Reclutador', calidad: 'Calidad' };
   const ROL_TEXTO = { admin: 'Todo el panel: contenido, test, ajustes y usuarios.', reclutador: 'Postulaciones: aprobar, descartar, agregar aspirantes y darles acceso. Chat de Assessment, Simulador y métricas.', calidad: 'Ver postulaciones, aspirantes y métricas, responder en Assessment y calificar el Simulador. No puede editar.' };
   const puede = (...roles) => roles.includes(A.yo && A.yo.perfil);
@@ -73,7 +81,8 @@
       if (A.celActiva) { A.celContenido = A.celActiva; A.filtros.celula = A.celActiva === H.COMUN ? '' : A.celActiva; }
       A.usuario = r.yo.nombre || r.yo.usuario;
       if (!TABS_ROL[A.yo.perfil].includes(A.tab)) A.tab = TABS_ROL[A.yo.perfil][0];
-      shell(); abrir(A.tab);
+      A.guiado = true;   // al abrir el panel: «¿Qué quieres hacer hoy?»
+      shell(); if (A.guiado) guiado([]); else abrir(A.tab);
       call('chats').then(x => pintarBadge(x.noLeidos), () => {});
       A.boostNombres = { ruta: '¿Dónde lo busco?', pares: 'Pares de memoria', flash: 'Flash de procesos', redaccion: 'Redacción', minuto: 'Respuesta en 1 minuto', esto: '¿Esto o esto?', frases: 'Frases prohibidas', triage: 'Triage de prioridades', tono: 'Tono del cliente' };
     } catch (e) { manejar(e); }
@@ -84,14 +93,35 @@
       '<div style="position:relative"><button class="user-chip" id="um" aria-haspopup="true"><span class="avatar avatar-top">' + icon('user') + '</span><span class="hide-sm small">' + esc(A.usuario) + '</span>' + icon('chev') + '</button>' +
       '<div class="menu" id="user-menu" hidden><div style="padding:8px 10px"><b>' + esc(A.usuario) + '</b><div class="small muted">' + esc(ROL_NOMBRE[A.yo.perfil]) + (A.yo.principal ? ' · cuenta principal' : ' · @' + esc(A.yo.usuario)) + '</div></div><hr class="divider">' +
       (A.yo.principal ? '' : '<button id="mi-clave">' + icon('lock') + 'Cambiar mi clave</button>') + '<button id="salir">' + icon('out') + 'Salir</button></div></div></header>' +
-      '<div class="admin"><nav class="admin-nav" aria-label="Secciones"><div class="nav-cel"><label class="small muted" for="nav-cel">Trabajando en</label><select class="select" id="nav-cel"><option value="">Todas las células</option><option value="' + H.COMUN + '"' + (A.celActiva === H.COMUN ? ' selected' : '') + '>Base · para todos</option>' + opcionesCel(A.celActiva) + '</select></div>' + TABS.filter(t => TABS_ROL[A.yo.perfil].includes(t[0])).map(t => '<button data-tab="' + t[0] + '">' + icon(t[2]) + t[1] + (t[0] === 'assessment' ? '<span class="badge" data-badge hidden>0</span>' : '') + '</button>').join('') + '</nav><main class="admin-main" id="main"></main></div>';
+      (A.guiado
+        ? '<div class="admin guiado"><div class="guia-bar"><nav class="guia-crumbs" id="guia-crumbs" aria-label="Paso a paso"></nav><button class="btn btn-secondary btn-sm" id="a-manual">' + icon('gear') + 'Salir del paso a paso<span class="hide-sm"> · configurar manual</span></button><div class="guia-prog"><i id="guia-prog"></i></div></div><main class="admin-main" id="main"></main></div>'
+        : '<div class="admin"><nav class="admin-nav" aria-label="Secciones"><button class="nav-guia" id="a-guia">' + icon('bolt') + '¿Qué quieres hacer hoy?<small>Paso a paso</small></button>' +
+          '<div class="nav-cel"><label class="small muted" for="nav-cel">Trabajando en</label><select class="select" id="nav-cel"><option value="">Todas las células</option><option value="' + H.COMUN + '"' + (A.celActiva === H.COMUN ? ' selected' : '') + '>Base · para todos</option>' + opcionesCel(A.celActiva) + '</select></div>' +
+          GRUPOS.map(g => { const subs = g[3].filter(x => TABS_ROL[A.yo.perfil].includes(x[0])); if (!subs.length) return '';
+            return '<div class="nav-grupo" data-grupo="' + g[0] + '"><button class="nav-g" data-g="' + g[0] + '">' + icon(g[2]) + g[1] + (g[0] === 'evaluacion' ? '<span class="badge" data-badge hidden>0</span>' : '') + icon('chev', 'chev') + '</button><div class="nav-subs">' +
+              subs.map(x => '<button data-tab="' + x[0] + '">' + x[1] + (x[0] === 'assessment' ? '<span class="badge" data-badge hidden>0</span>' : '') + '</button>').join('') + '</div></div>'; }).join('') +
+          '</nav><main class="admin-main" id="main"></main></div>');
     main = app.querySelector('#main');
     const menu = app.querySelector('#user-menu');
     app.querySelector('#um').addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; });
     document.addEventListener('click', e => { if (!e.target.closest('.menu')) menu.hidden = true; });
     app.querySelector('#salir').addEventListener('click', () => { API.salir('admin'); location.href = 'index.html' + (window.ElxDemo && !window.ELX_DEMO ? '?demo=1' : ''); });
     const mc = app.querySelector('#mi-clave'); if (mc) mc.addEventListener('click', cambiarMiClave);
-    app.querySelector('#nav-cel').addEventListener('change', async e => {
+    const aGuia = app.querySelector('#a-guia'); if (aGuia) aGuia.addEventListener('click', async () => {
+      if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
+      dirty = false; A.guiado = true; if (A.parar) { A.parar(); A.parar = null; } shell(); guiado([]);
+    });
+    const aMan = app.querySelector('#a-manual'); if (aMan) aMan.addEventListener('click', async () => {
+      if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
+      dirty = false; A.guiado = false; const t = A.tab; shell(); abrir(TABS_ROL[A.yo.perfil].includes(t) ? t : TABS_ROL[A.yo.perfil][0]);
+    });
+    app.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', async () => {
+      const g = GRUPOS.find(x => x[0] === b.dataset.g), sub = g[3].find(x => TABS_ROL[A.yo.perfil].includes(x[0]));
+      if (!sub || (grupoDe(A.tab) || [])[0] === g[0]) return;
+      if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
+      dirty = false; abrir(sub[0]);
+    }));
+    const navCel = app.querySelector('#nav-cel'); if (navCel) navCel.addEventListener('change', async e => {
       if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) { e.target.value = A.celActiva; return; }
       dirty = false; A.celActiva = e.target.value; try { Elx.Store.set('elx_cel_activa', A.celActiva); } catch (x) {}
       if (A.celActiva) { A.celContenido = A.celActiva; A.filtros.celula = A.celActiva === H.COMUN ? '' : A.celActiva; } else A.filtros.celula = '';
@@ -107,8 +137,9 @@
     if (A.parar) { A.parar(); A.parar = null; }
     A.tab = tab;
     app.querySelectorAll('[data-tab]').forEach(b => { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-current', b.dataset.tab === tab ? 'page' : 'false'); });
+    const g = grupoDe(tab); app.querySelectorAll('.nav-grupo').forEach(x => x.classList.toggle('open', !!g && x.dataset.grupo === g[0]));
     main.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-    ({ aspirantes: tabAspirantes, assessment: tabAssessment, simulador: tabSimulador, test: tabTest, contenido: tabContenido, boost: tabBoost, metricas: tabMetricas, usuarios: tabUsuarios, ajustes: tabAjustes })[tab](extra);
+    ({ aspirantes: tabAspirantes, assessment: tabAssessment, simulador: tabSimulador, test: tabTest, contenido: tabContenido, boost: tabBoost, metricas: tabMetricas, usuarios: tabUsuarios, ajustes: tabAjustes, celulas: () => tabAjustes('celulas') })[tab](extra);
   }
   function pintarBadge(n) {
     A.noLeidos = n;
@@ -121,6 +152,133 @@
   }, 15000);
   const nombreCelActiva = () => A.celActiva === H.COMUN ? 'la base (para todos)' : nombreCel(A.celActiva);
   const encabezado = (titulo, sub, acciones) => '<div class="row-between"><div class="stack-sm" style="gap:4px"><h1>' + titulo + (A.celActiva ? ' <span class="pill pill-brand cel-activa">' + esc(A.celActiva === H.COMUN ? 'Base' : nombreCel(A.celActiva)) + '</span>' : '') + '</h1>' + (sub ? '<p class="muted">' + sub + '</p>' : '') + '</div><div class="row">' + (acciones || '') + '</div></div>';
+
+  /* ============ Paso a paso: «¿Qué quieres hacer hoy?» ============ */
+  // Cada paso es una pregunta con opciones en lista. Al final abre la pantalla exacta (el editor en la lección y el campo justos).
+  const GUIA = {
+    raiz: [
+      { k: 'formacion', t: 'Modificar la formación', d: 'Videos, lecciones, exámenes y módulos', i: 'book', tab: 'contenido' },
+      { k: 'aspirantes', t: 'Revisar a los aspirantes', d: 'Postulaciones, chats, simulador y métricas', i: 'users' },
+      { k: 'panel', t: 'Ajustar el panel', d: 'Formulario, Boost, reglas, células y usuarios', i: 'gear' }
+    ],
+    formacion: [
+      { k: 'video', t: 'Agregar o cambiar un video', d: 'Pegas el enlace de YouTube en la lección que elijas', i: 'play' },
+      { k: 'texto', t: 'Cambiar el texto o las imágenes de una lección', i: 'edit' },
+      { k: 'leccion', t: 'Agregar una lección nueva a un módulo', i: 'plus' },
+      { k: 'examen', t: 'Cambiar las preguntas de un examen', i: 'quiz' },
+      { k: 'modulo', t: 'Crear un módulo nuevo', i: 'book' },
+      { k: 'quien', t: 'Elegir qué células ven un módulo de la base', d: 'Por ejemplo, Admin y Office para todas menos Orders', i: 'users' },
+      { k: 'orden', t: 'Cambiar el orden de los módulos', i: 'list' }
+    ],
+    aspirantes: [
+      { k: 'aspirantes', t: 'Revisar postulaciones', d: 'Aprobar, descartar o dar acceso a la formación', i: 'users', tab: 'aspirantes' },
+      { k: 'assessment', t: 'Responder chats de Assessment', i: 'chat', tab: 'assessment' },
+      { k: 'simulador', t: 'Ver o calificar el simulador de tickets', i: 'play', tab: 'simulador' },
+      { k: 'metricas', t: 'Ver cómo van los aspirantes', d: 'Avance, notas y en qué se traban', i: 'chart', tab: 'metricas' }
+    ],
+    panel: [
+      { k: 'test', t: 'Cambiar el formulario de postulación', i: 'list', tab: 'test' },
+      { k: 'boost', t: 'Activar o cambiar actividades de Boost', i: 'bolt', tab: 'boost' },
+      { k: 'ajustes', t: 'Cambiar la nota mínima, los intentos o el % de video', i: 'gear', tab: 'ajustes' },
+      { k: 'celulas', t: 'Agregar o renombrar una célula', i: 'tag', tab: 'celulas' },
+      { k: 'usuarios', t: 'Dar acceso al panel a alguien del equipo', i: 'lock', tab: 'usuarios' }
+    ]
+  };
+  const PREGUNTA = { formacion: '¿Qué quieres modificar exactamente?', aspirantes: '¿Qué quieres revisar?', panel: '¿Qué quieres ajustar?' };
+  function guiaCrumbs(sel, final) {
+    const nav = app.querySelector('#guia-crumbs'); if (!nav) return;
+    const items = [{ t: '¿Qué quieres hacer hoy?' }].concat(sel).concat(final ? [{ t: final }] : []);
+    const prev = A.guiaCrumbN || 0; A.guiaCrumbN = items.length;
+    if (final) A.guiaLen = sel.length + 1;
+    nav.innerHTML = items.map((x, i) => '<span class="cr' + (i >= prev - 1 && i > 0 ? ' nuevo' : '') + '">' + (i < items.length - 1 ? '<button data-cr="' + i + '">' + esc(x.t) + '</button><span class="sep" aria-hidden="true">›</span>' : '<b>' + esc(x.t) + '</b>') + '</span>').join('');
+    const pg = app.querySelector('#guia-prog'); if (pg) pg.style.width = Math.min(100, Math.round((items.length - 1) / 5 * 100)) + '%';
+    nav.querySelectorAll('[data-cr]').forEach(b => b.addEventListener('click', async () => {
+      if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
+      dirty = false; guiado(sel.slice(0, Number(b.dataset.cr)));
+    }));
+  }
+  // Dirección del movimiento entre pasos: adelante entra desde la derecha, atrás desde la izquierda
+  function dirGuia(sel) { const d = sel.length >= (A.guiaLen || 0) ? 'fwd' : 'back'; A.guiaLen = sel.length; return d; }
+  function pasoGuia(sel, pregunta, ayuda, ops, alElegir) {
+    guiaCrumbs(sel);
+    const cartas = !sel.length;   // la primera pregunta (3 opciones) va en tarjetas flotantes; las demás, en lista
+    const opsHtml = cartas
+      ? '<div class="guia-cartas">' + ops.map((o, i) => '<button class="guia-carta" style="--i:' + i + '" data-op="' + i + '"><span class="guia-ic">' + icon(o.i || 'right') + '</span><b>' + esc(o.t) + '</b>' + (o.d ? '<span class="d">' + esc(o.d) + '</span>' : '') + '<span class="ir">Empezar' + icon('right') + '</span></button>').join('') + '</div>'
+      : '<div class="guia-lista">' + ops.map((o, i) => '<button class="guia-op" style="--i:' + i + '" data-op="' + i + '"><span class="guia-ic">' + icon(o.i || 'right') + '</span><span class="grow"><b>' + esc(o.t) + '</b>' + (o.d ? '<span>' + esc(o.d) + '</span>' : '') + '</span>' + (o.pill ? '<span class="pill">' + esc(o.pill) + '</span>' : '') + icon('right', 'chev') + '</button>').join('') + '</div>';
+    main.innerHTML = '<div class="guia guia-' + dirGuia(sel) + '"><div class="stack-sm guia-cab" style="gap:4px"><span class="eyebrow">' + (sel.length ? 'Paso ' + (sel.length + 1) : 'Hola, ' + esc(String(A.usuario).split(' ')[0])) + '</span><h1>' + esc(pregunta) + '</h1>' + (ayuda ? '<p class="muted">' + ayuda + '</p>' : '') + '</div>' +
+      opsHtml + (sel.length ? '<div><button class="btn btn-ghost btn-sm" data-atras>' + icon('left') + 'Atrás</button></div>' : '') + '</div>';
+    let yendo = false;
+    main.querySelectorAll('[data-op]').forEach(b => b.addEventListener('click', () => {
+      if (yendo) return; yendo = true;
+      b.classList.add('elegida'); b.parentElement.classList.add('decidiendo');
+      setTimeout(() => alElegir(ops[Number(b.dataset.op)]), reducirMov() ? 0 : cartas ? 320 : 180);
+    }));
+    const at = main.querySelector('[data-atras]'); if (at) at.addEventListener('click', () => guiado(sel.slice(0, -1)));
+    window.scrollTo(0, 0);
+  }
+  const reducirMov = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  // Check que se dibuja al guardar desde el paso a paso; luego vuelve a «¿Qué quieres hacer hoy?»
+  function guardadoGuia(texto) {
+    const w = document.createElement('div'); w.className = 'guia-ok'; w.setAttribute('role', 'status');
+    w.innerHTML = '<div class="guia-ok-c"><svg width="72" height="72" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="25" fill="none" stroke="#38CEA6" stroke-width="4"/><path d="M19 31l7 7 15-15" fill="none" stroke="#0F111E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg><b>' + esc(texto) + '</b><span>Volviendo a «¿Qué quieres hacer hoy?»…</span></div>';
+    document.body.appendChild(w);
+    setTimeout(() => { w.remove(); if (A.guiado) guiado([]); }, reducirMov() ? 900 : 1700);
+  }
+  async function guiado(sel) {
+    if (A.parar) { A.parar(); A.parar = null; }
+    dirty = false;
+    const permitido = o => !o.tab || TABS_ROL[A.yo.perfil].includes(o.tab);
+    const sig = o => guiado(sel.concat([{ k: o.k, t: o.t, v: o.v }]));
+    if (!sel.length) {
+      const ops = GUIA.raiz.filter(o => o.k === 'formacion' ? permitido(o) : GUIA[o.k].some(permitido));
+      return pasoGuia(sel, '¿Qué quieres hacer hoy?', 'Elige una opción y te llevamos paso a paso. Si prefieres moverte solo, usa «Salir del paso a paso» arriba.', ops, sig);
+    }
+    const grupo = sel[0].k;
+    if (sel.length === 1) return pasoGuia(sel, PREGUNTA[grupo], '', GUIA[grupo].filter(permitido), o => {
+      if (o.tab) { guiaCrumbs(sel, o.t); abrir(o.tab); if (!reducirMov() && main.animate) main.animate([{ opacity: 0, transform: 'translateX(48px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
+      sig(o);
+    });
+    // --- Formación: célula → módulo → lección ---
+    const que = sel[1].k;
+    let todos;
+    try { main.innerHTML = '<div class="loading"><div class="spinner"></div></div>'; todos = (await call('modulos', {})).modulos; } catch (e) { return manejar(e); }
+    const elegido = k => (sel.find(x => x.k === k) || {}).v;
+    const cel = que === 'quien' ? H.COMUN : elegido('cel');
+    if (cel == null) {
+      const cels = [{ id: H.COMUN, nombre: 'Base · para todos' }].concat(A.celulas);
+      const ops = cels.map(c => ({ k: 'cel', v: c.id, t: c.nombre, i: c.id === H.COMUN ? 'users' : 'tag', pill: todos.filter(m => m.celula === c.id).length + ' módulos' }));
+      if (A.celActiva) ops.sort((a, b) => (b.v === A.celActiva) - (a.v === A.celActiva));
+      return pasoGuia(sel, que === 'modulo' ? '¿Para qué célula es el módulo?' : '¿De qué célula?', 'La base la ven todas las células (o las que elijas en cada módulo).', ops, sig);
+    }
+    if (que === 'modulo') {
+      guiaCrumbs(sel, 'Nuevo módulo');
+      return editorModulo({ celula: cel, titulo: '', descripcion: '', lecciones: [{ titulo: '', youtube: '', contenido: '', imagenes: [] }], examen: { preguntas: [] } },
+        { titulo: true, aviso: 'Escribe el título y la primera lección. Cuando termines, presiona <b>«Guardar módulo»</b> abajo.' });
+    }
+    if (que === 'orden') { A.celContenido = cel; guiaCrumbs(sel, 'Ordenar módulos'); return abrir('contenido'); }
+    const mods = todos.filter(m => m.celula === cel);
+    const modId = elegido('mod');
+    if (!modId) {
+      if (!mods.length) { guiaCrumbs(sel); main.innerHTML = '<div class="guia"><h1>' + esc(nombreCel(cel)) + ' todavía no tiene módulos</h1><p class="muted">Primero crea uno.</p><div class="row"><button class="btn btn-primary" data-crear>' + icon('plus') + 'Crear un módulo para ' + esc(nombreCel(cel)) + '</button><button class="btn btn-ghost" data-atras>' + icon('left') + 'Atrás</button></div></div>';
+        main.querySelector('[data-crear]').addEventListener('click', () => guiado([sel[0], { k: 'modulo', t: 'Crear un módulo nuevo' }, sel[2]]));
+        main.querySelector('[data-atras]').addEventListener('click', () => guiado(sel.slice(0, -1))); return; }
+      return pasoGuia(sel, '¿En qué módulo?', '', mods.map((m, i) => ({ k: 'mod', v: m._id, t: (i + 1) + '. ' + m.titulo, i: 'book',
+        d: que === 'quien' ? quienVe(m) : m.lecciones.length + (m.lecciones.length === 1 ? ' lección' : ' lecciones') + ' · ' + m.lecciones.filter(l => l.youtube).length + ' con video' + (m.examen && m.examen.preguntas ? ' · ' + m.examen.preguntas.length + ' preguntas' : '') })), sig);
+    }
+    const m = mods.find(x => x._id === modId); if (!m) return guiado(sel.slice(0, -1));
+    if (que === 'examen') { guiaCrumbs(sel, 'Examen'); return editorModulo(m, { examen: true, aviso: 'Las preguntas están en «Examen». Ábrelas para editarlas o usa «Agregar pregunta». Luego presiona <b>«Guardar módulo»</b>.' }); }
+    if (que === 'quien') { guiaCrumbs(sel, 'Quién lo ve'); return editorModulo(m, { celulas: true, aviso: 'Marca las células que ven este módulo. Si no marcas ninguna, lo ven todas. Luego presiona <b>«Guardar módulo»</b>.' }); }
+    if (que === 'leccion') { guiaCrumbs(sel, 'Lección nueva'); return editorModulo(m, { leccionNueva: true, campo: 'titulo', aviso: 'Ponle título a la lección nueva y agrega su video o texto. Luego presiona <b>«Guardar módulo»</b>.' }); }
+    const lecK = elegido('lec');
+    if (lecK == null) {
+      const ops = m.lecciones.map((l, i) => ({ k: 'lec', v: i, t: (i + 1) + '. ' + (l.titulo || 'Lección sin título'), i: l.youtube ? 'play' : 'file', pill: l.youtube ? 'Tiene video' : 'Sin video' }));
+      if (que === 'video') ops.push({ k: 'lec', v: 'nueva', t: 'En una lección nueva', d: 'Se agrega al final del módulo', i: 'plus' });
+      return pasoGuia(sel, '¿En qué lección?', que === 'video' ? 'Si la lección ya tiene video, el nuevo enlace lo reemplaza.' : '', ops, sig);
+    }
+    guiaCrumbs(sel, que === 'video' ? 'Pegar el enlace' : 'Editar lección');
+    if (que === 'video') return editorModulo(m, lecK === 'nueva' ? { leccionNueva: true, campo: 'youtube', aviso: 'Pega el enlace de YouTube y ponle título a la lección. Luego presiona <b>«Guardar módulo»</b> abajo.' } : { leccion: Number(lecK), campo: 'youtube', aviso: 'Pega el enlace de YouTube en el campo marcado. Luego presiona <b>«Guardar módulo»</b> abajo.' });
+    return editorModulo(m, { leccion: Number(lecK), campo: 'contenido', aviso: 'Cambia el texto en el campo marcado; las imágenes están justo debajo. Luego presiona <b>«Guardar módulo»</b>.' });
+  }
 
   /* ============ Postulaciones y aspirantes ============ */
   const ESTADOS = [['postulado', 'Por revisar'], ['aprobado', 'Aspirantes'], ['descartado', 'Descartados']];
@@ -655,16 +813,21 @@
     if (fuera.length && fuera.length <= 2) return 'Lo ven todas menos ' + fuera.map(c => c.nombre).join(' y ');
     return 'Lo ve: ' + p.map(nombreCel).join(', ');
   }
-  function editorModulo(original) {
+  // Al salir del editor: al paso a paso si vienes de ahí; si no, a Contenido
+  const volverContenido = () => A.guiado ? guiado([]) : tabContenido();
+  function editorModulo(original, foco) {
     const m = JSON.parse(JSON.stringify(original));
     m.examen = m.examen || { preguntas: [] };
     dirty = false;
     const abiertos = { l: new Set(m._id ? [] : [0]), e: new Set() };
+    if (foco && foco.leccionNueva) { m.lecciones.push({ titulo: '', youtube: '', contenido: '', imagenes: [] }); foco.leccion = m.lecciones.length - 1; dirty = true; }
+    if (foco && foco.leccion != null) abiertos.l.add(foco.leccion);
     const marcar = () => { dirty = true; };
     const mover = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
 
     const pintar = () => {
-      main.innerHTML = '<div><button class="btn btn-ghost btn-sm" id="volver">' + icon('left') + 'Módulos de ' + esc(nombreCel(m.celula)) + '</button></div>' +
+      main.innerHTML = '<div><button class="btn btn-ghost btn-sm" id="volver">' + icon('left') + (A.guiado ? 'Volver a «¿Qué quieres hacer hoy?»' : 'Módulos de ' + esc(nombreCel(m.celula))) + '</button></div>' +
+        (foco && foco.aviso ? '<div class="notice guia-aviso">' + icon('bolt') + '<span>' + foco.aviso + '</span></div>' : '') +
         encabezado(m._id ? 'Editar módulo' : 'Nuevo módulo', esc(nombreCel(m.celula))) +
         '<div class="card stack"><div class="field"><label for="m-t">Título del módulo</label><input class="input" id="m-t" value="' + esc(m.titulo) + '" placeholder="Ej. Pagos y reembolsos"></div>' +
         '<div class="field"><label for="m-d">Descripción corta</label><input class="input" id="m-d" value="' + esc(m.descripcion) + '" placeholder="Qué aprende el aspirante en este módulo"></div>' +
@@ -686,7 +849,7 @@
 
       main.querySelector('#add-l').addEventListener('click', () => { m.lecciones.push({ titulo: '', youtube: '', contenido: '', imagenes: [] }); abiertos.l.add(m.lecciones.length - 1); marcar(); pintar(); });
       main.querySelector('#add-e').addEventListener('click', () => { m.examen.preguntas.push({ texto: '', opciones: ['', '', '', ''], correcta: 0, explicacion: '' }); abiertos.e.add(m.examen.preguntas.length - 1); marcar(); pintar(); });
-      const salir = async () => { if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Perderás los cambios de este módulo.', ok: 'Salir sin guardar', peligro: true })) return; dirty = false; tabContenido(); };
+      const salir = async () => { if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Perderás los cambios de este módulo.', ok: 'Salir sin guardar', peligro: true })) return; dirty = false; volverContenido(); };
       main.querySelector('#volver').addEventListener('click', salir);
       main.querySelector('#cancel').addEventListener('click', salir);
       main.querySelector('#save').addEventListener('click', async () => {
@@ -695,13 +858,15 @@
         const b = main.querySelector('#save'); b.disabled = true;
         try {
           const r = await call('guardarModulo', { modulo: m });
-          Object.assign(m, r.modulo); dirty = false; toast('Módulo guardado'); pintar();
+          Object.assign(m, r.modulo); dirty = false;
+          if (A.guiado && foco) return guardadoGuia(foco.leccion != null && foco.campo === 'youtube' ? 'Video guardado' : 'Módulo guardado');
+          toast('Módulo guardado'); pintar();
         } catch (e) { manejar(e); b.disabled = false; }
       });
       const dm = main.querySelector('#del-m');
       if (dm) dm.addEventListener('click', async () => {
         if (!await confirmar({ titulo: '¿Eliminar «' + (m.titulo || 'módulo') + '»?', texto: 'Se borran sus lecciones y su examen. El progreso de los aspirantes en este módulo deja de contar.', ok: 'Eliminar', peligro: true })) return;
-        try { await call('eliminarModulo', { id: m._id }); dirty = false; toast('Módulo eliminado'); tabContenido(); } catch (e) { manejar(e); }
+        try { await call('eliminarModulo', { id: m._id }); dirty = false; toast('Módulo eliminado'); volverContenido(); } catch (e) { manejar(e); }
       });
     };
 
@@ -805,6 +970,18 @@
     }
     pintar();
     window.scrollTo(0, 0);
+    if (A.guiado && foco && !reducirMov() && main.animate) main.animate([{ opacity: 0, transform: 'translateX(48px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (foco) setTimeout(() => {
+      let t = null;
+      if (foco.leccion != null) { const d = main.querySelectorAll('#lecs > details')[foco.leccion]; t = d && d.querySelector('[data-f="' + (foco.campo || 'youtube') + '"]'); }
+      else if (foco.examen) t = main.querySelector('#add-e');
+      else if (foco.celulas) t = main.querySelector('#m-cels');
+      else if (foco.titulo) t = main.querySelector('#m-t');
+      if (!t) return;
+      const caja = t.closest('.field') || t; caja.classList.add('guia-foco');
+      if (foco.aviso) { const tip = document.createElement('div'); tip.className = 'guia-tip'; tip.innerHTML = icon('bolt') + '<span>' + foco.aviso + '</span>'; caja.parentNode.insertBefore(tip, caja); }
+      t.scrollIntoView({ behavior: 'smooth', block: 'center' }); if (t.focus) t.focus({ preventScroll: true });
+    }, 60);
   }
 
   /* ============ Métricas ============ */
@@ -1159,13 +1336,14 @@
   }
 
   /* ============ Ajustes ============ */
-  function tabAjustes() {
+  function tabAjustes(parte) {
+    const soloCel = parte === 'celulas';
     const r = Object.assign({}, A.reglas);
     const cels = JSON.parse(JSON.stringify(A.celulas));
     const campo = (k, label, hint, suf) => '<div class="field"><label for="r-' + k + '">' + label + '</label><div class="row" style="flex-wrap:nowrap"><input class="input num" type="number" id="r-' + k + '" data-r="' + k + '" value="' + r[k] + '" style="max-width:110px">' + (suf ? '<span class="muted">' + suf + '</span>' : '') + '</div><span class="hint">' + hint + '</span></div>';
     const pintar = () => {
-      main.innerHTML = encabezado('Ajustes') +
-        '<div class="card stack"><h2>Asignación por test</h2><div class="two">' +
+      main.innerHTML = encabezado(soloCel ? 'Células' : 'Reglas', soloCel ? 'Las células a las que se asigna cada aspirante y cómo las ve.' : 'Cómo se asigna la célula y qué se necesita para aprobar.') +
+        '<div class="card stack"' + (soloCel ? ' hidden' : '') + '><h2>Asignación por test</h2><div class="two">' +
         campo('minPuntos', 'Puntaje mínimo', 'La célula ganadora necesita al menos estos puntos. Si no, el aspirante queda en revisión.', 'puntos') +
         campo('margenEmpate', 'Diferencia mínima con la segunda', 'Si la 1.ª y la 2.ª célula quedan más cerca que esto, se considera empate y va a revisión.', 'puntos') + '</div>' +
         '<h2>Formación y exámenes</h2><div class="two">' +
@@ -1173,7 +1351,7 @@
         campo('intentosMax', 'Intentos por examen', 'Al agotarlos, puedes reiniciarlos desde el detalle del aspirante.', 'intentos') +
         campo('porcentajeVideo', 'Porcentaje de video obligatorio', 'Adelantar el video no cuenta: solo suma lo que se reproduce.', '%') + '</div>' +
         '<div class="row"><button class="btn btn-primary" id="save-r">Guardar reglas</button></div></div>' +
-        '<div class="card stack"><div class="row-between"><h2>Células</h2><span class="small muted">El código no se puede cambiar: es el que usan los puntos del test.</span></div>' +
+        '<div class="card stack"' + (soloCel ? '' : ' hidden') + '><div class="row-between"><h2>Células</h2><span class="small muted">El código no se puede cambiar: es el que usan los puntos del test.</span></div>' +
         '<div class="table-wrap"><table><thead><tr><th>Código</th><th>Nombre visible</th><th>Descripción para el aspirante</th></tr></thead><tbody>' +
         cels.map((c, i) => '<tr><td class="num small"><b>' + esc(c.id) + '</b></td><td><input class="input" data-c="' + i + '" data-k="nombre" value="' + esc(c.nombre) + '"></td><td><input class="input" data-c="' + i + '" data-k="descripcion" value="' + esc(c.descripcion) + '"></td></tr>').join('') +
         '</tbody></table></div><form class="row" id="f-cel" style="align-items:flex-end"><div class="field"><label for="nc-id">Nueva célula · código</label><input class="input" id="nc-id" placeholder="Ej. B2B" style="text-transform:uppercase"></div>' +

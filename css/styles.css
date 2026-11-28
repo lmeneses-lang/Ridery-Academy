@@ -806,3 +806,106 @@ body.embebido .topbar { display: none; }
 .foco-p { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .foco-p .bar { width: 90px; }
 @media (max-width: 640px) { .foco-bar { grid-template-columns: auto 1fr; } .foco-p { display: none; } .foco-t { text-align: left; } }
+
+/* Panel · menú agrupado (submódulos del grupo abierto) */
+.nav-guia { flex-direction: column; align-items: flex-start !important; gap: 0 !important; background: var(--navy) !important; color: #fff !important; margin-bottom: 8px; padding: 12px 14px !important; }
+.nav-guia .i { color: var(--verde); margin-bottom: 4px; }
+.nav-guia small { font-weight: 400; opacity: .7; font-size: .78rem; }
+.nav-guia:hover { filter: brightness(1.15); }
+.nav-g { width: 100%; }
+.nav-g .chev { margin-left: auto; width: 16px; height: 16px; opacity: .5; transition: transform .2s; }
+.nav-grupo.open .nav-g { color: var(--brand-text); font-weight: 650; }
+.nav-grupo.open .nav-g .chev { transform: rotate(180deg); }
+.nav-subs { display: none; flex-direction: column; gap: 2px; margin: 2px 0 6px 22px; padding-left: 10px; border-left: 2px solid var(--line); }
+.nav-grupo.open .nav-subs { display: flex; }
+.nav-subs button { padding: 8px 10px !important; font-size: .9rem !important; }
+.nav-g .badge { margin-left: 6px; }
+/* Panel · paso a paso */
+.admin.guiado { display: block; background: none; }
+.guia-bar { position: sticky; top: calc(var(--top-h) + env(safe-area-inset-top, 0px)); z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px clamp(16px, 3vw, 36px); background: var(--surface); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.guia-crumbs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .9rem; min-width: 0; }
+.guia-crumbs button { border: 0; background: none; padding: 2px 4px; color: var(--brand-text); font: 500 .9rem var(--font-body); cursor: pointer; border-radius: 6px; }
+.guia-crumbs button:hover { background: var(--brand-soft); }
+.guia-crumbs span { color: var(--muted); }
+.admin.guiado .admin-main { max-width: 960px; margin: 0 auto; }
+.guia { display: flex; flex-direction: column; gap: 18px; max-width: 720px; }
+.guia-lista { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.guia-op { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--fg); text-align: left; cursor: pointer; font: inherit; }
+.guia-op:last-child { border-bottom: 0; }
+.guia-op:hover, .guia-op:focus-visible { background: var(--brand-soft); }
+.guia-op b { display: block; font-weight: 600; }
+.guia-op .grow span { display: block; font-size: .86rem; color: var(--muted); margin-top: 2px; }
+.guia-ic { width: 36px; height: 36px; border-radius: 10px; background: var(--navy); color: var(--verde); display: grid; place-items: center; flex: none; }
+.guia-op > .chev { color: var(--muted); }
+.guia-aviso { display: flex; gap: 10px; align-items: flex-start; }
+.guia-foco { outline: 3px solid var(--verde); outline-offset: 4px; border-radius: 8px; animation: guia-pulso 1.2s ease 2; }
+@keyframes guia-pulso { 50% { outline-color: transparent; } }
+@media (prefers-reduced-motion: reduce) { .guia-foco { animation: none; } }
+
+.guia-crumbs { flex-wrap: nowrap; overflow: hidden; flex: 1; }
+.guia-crumbs button, .guia-crumbs b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; flex: 0 1 auto; }
+.guia-crumbs span { flex: none; }
+.guia-bar > .btn { flex: none; }
+.guia-tip { display: flex; gap: 8px; align-items: flex-start; background: var(--navy); color: #fff; padding: 10px 12px; border-radius: 8px; font-size: .9rem; margin-bottom: 4px; }
+.guia-tip .i { color: var(--verde); flex: none; margin-top: 2px; }
+@media (max-width: 640px) { .guia-bar { flex-wrap: wrap; } .guia-crumbs button, .guia-crumbs b { max-width: 120px; } }
+
+/* ===== Paso a paso · animaciones (opción C: tarjetas flotantes en la primera pregunta, lista viva después) ===== */
+.guia-prog { position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--surface-2); }
+.guia-prog i { display: block; height: 100%; width: 0; background: var(--verde); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.guia-crumbs .cr { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.guia-crumbs .cr.nuevo { animation: guia-cr .35s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes guia-cr { from { opacity: 0; transform: translateX(-8px); } }
+.guia.guia-fwd { animation: guia-fwd .45s cubic-bezier(.2,.8,.2,1) both; }
+.guia.guia-back { animation: guia-back .45s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes guia-fwd { from { opacity: 0; transform: translateX(48px); } }
+@keyframes guia-back { from { opacity: 0; transform: translateX(-48px); } }
+.guia-cab > * { animation: guia-sube .5s cubic-bezier(.2,.8,.2,1) both; }
+.guia-cab > *:nth-child(2) { animation-delay: .04s; } .guia-cab > *:nth-child(3) { animation-delay: .08s; }
+@keyframes guia-sube { from { opacity: 0; transform: translateY(10px); } }
+/* lista viva */
+.guia-op { position: relative; animation: guia-sube .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 55ms + .1s); transition: background .2s, padding .25s cubic-bezier(.2,.8,.2,1); }
+.guia-op::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--verde); transform: scaleY(0); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.guia-op:hover, .guia-op:focus-visible { padding-left: 22px; }
+.guia-op:hover::before, .guia-op:focus-visible::before, .guia-op.elegida::before { transform: scaleY(1); }
+.guia-op .guia-ic { transition: transform .3s cubic-bezier(.3,1.6,.5,1), box-shadow .3s, background .2s, color .2s; }
+.guia-op:hover .guia-ic { transform: rotate(-6deg) scale(1.08); box-shadow: 0 0 0 5px rgba(56,206,166,.18); }
+.guia-op > .chev { transition: transform .25s, color .25s; }
+.guia-op:hover > .chev { transform: translateX(4px); color: var(--brand-text); }
+.guia-op.elegida { background: var(--brand-soft); }
+.guia-op.elegida .guia-ic, .guia-carta.elegida .guia-ic { background: var(--verde); color: var(--navy); }
+/* tarjetas flotantes */
+.guia-cartas { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.guia-carta { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 10px; min-height: 200px; text-align: left; padding: 22px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--fg); font: inherit; cursor: pointer; box-shadow: var(--shadow);
+  animation: guia-carta-in .6s cubic-bezier(.2,.8,.2,1) both, guia-flota 5s ease-in-out infinite; animation-delay: calc(var(--i) * 90ms + .1s), calc(var(--i) * -1.6s);
+  transition: box-shadow .3s, border-color .3s, transform .3s, opacity .3s; }
+@keyframes guia-carta-in { from { opacity: 0; transform: translateY(24px) scale(.97); } }
+@keyframes guia-flota { 0%, 100% { translate: 0 0; } 50% { translate: 0 -6px; } }
+.guia-carta::after { content: ''; position: absolute; right: -60px; bottom: -80px; width: 180px; height: 180px; border-radius: 50%; background: radial-gradient(circle, rgba(56,206,166,.22), transparent 70%); opacity: 0; transform: scale(.6); transition: opacity .4s, transform .6s; pointer-events: none; }
+.guia-carta:hover, .guia-carta:focus-visible { border-color: var(--verde); box-shadow: 0 18px 40px rgba(15,17,30,.14); transform: translateY(-4px); animation-play-state: running, paused; }
+.guia-carta:hover::after, .guia-carta:focus-visible::after { opacity: 1; transform: scale(1); }
+.guia-carta .guia-ic { width: 52px; height: 52px; border-radius: 14px; transition: transform .4s cubic-bezier(.3,1.6,.5,1), background .2s, color .2s; }
+.guia-carta:hover .guia-ic { transform: translateY(-3px) rotate(-8deg); }
+.guia-carta b { font-size: 1.15rem; }
+.guia-carta .d { color: var(--muted); font-size: .9rem; line-height: 1.4; }
+.guia-carta .ir { margin-top: auto; display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: .9rem; color: var(--brand-text); }
+.guia-carta .ir .i { width: 16px; height: 16px; transition: transform .25s; }
+.guia-carta:hover .ir .i { transform: translateX(5px); }
+.guia-carta.elegida { animation: none; border-color: var(--verde); transform: scale(1.03); box-shadow: 0 0 0 4px rgba(56,206,166,.25), 0 18px 40px rgba(15,17,30,.14); }
+.guia-cartas.decidiendo .guia-carta:not(.elegida) { opacity: .35; transform: scale(.96); }
+/* aviso y check al guardar */
+.guia-tip { animation: guia-tip .5s cubic-bezier(.3,1.4,.5,1) both .35s; }
+@keyframes guia-tip { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+.guia-ok { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; background: rgba(244,246,248,.88); animation: guia-sube .3s both; }
+.guia-ok-c { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.guia-ok-c b { font-size: 1.3rem; } .guia-ok-c span { color: var(--muted); }
+.guia-ok-c svg circle { stroke-dasharray: 160; stroke-dashoffset: 160; animation: guia-dibuja .5s ease forwards; }
+.guia-ok-c svg path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: guia-dibuja .35s ease .45s forwards; }
+@keyframes guia-dibuja { to { stroke-dashoffset: 0; } }
+/* menú manual: los submódulos se despliegan con suavidad */
+.nav-grupo.open .nav-subs { animation: guia-sube .3s cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .guia, .guia-cab > *, .guia-op, .guia-carta, .guia-tip, .guia-ok, .guia-crumbs .cr, .nav-subs, .guia-foco { animation: none !important; }
+  .guia-ok-c svg circle, .guia-ok-c svg path { animation: none; stroke-dashoffset: 0; }
+}
+@media (max-width: 640px) { .guia-carta { min-height: 0; } }
