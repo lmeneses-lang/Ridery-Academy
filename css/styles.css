@@ -1026,3 +1026,26 @@ body.chucho-abierto { overflow: hidden; }
   .chucho-av *, .chucho-av, .chucho-bur, .chucho-bur-av, .chucho-full, .ch-msg, .ch-op, .chm-p, .chm-txt .nuevo, .chm-vacio .chucho-av, .chm-pasos .i { animation: none !important; }
 }
 @media (max-width: 860px) { .chucho-mod:has(.chm-vacio) { display: none; } }
+
+/* ===== Ver como aspirante (capa sobre el panel) ===== */
+.btn-ver-asp { margin-right: 8px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.28); }
+.btn-ver-asp:hover { border-color: var(--verde); color: var(--verde); }
+body.vista-abierta { overflow: hidden; }
+.vista-wrap { position: fixed; inset: 0; z-index: 85; display: flex; flex-direction: column; background: var(--bg); animation: vista-in .4s cubic-bezier(.2,.8,.2,1) both; }
+.vista-wrap.fuera { animation: vista-out .25s ease both; }
+@keyframes vista-in { from { opacity: 0; transform: translateY(24px); } }
+@keyframes vista-out { to { opacity: 0; transform: translateY(16px); } }
+.vista-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px clamp(12px, 3vw, 24px); background: var(--navy); color: #fff; border-bottom: 3px solid var(--fucsia); }
+.vista-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; background: var(--fucsia); padding: 5px 12px; border-radius: 999px; font-size: .88rem; }
+.vista-campo { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; }
+.vista-campo .select { padding: 6px 30px 6px 10px; min-height: 0; height: 34px; }
+.vista-check { display: inline-flex; align-items: center; gap: 6px; font-size: .9rem; cursor: pointer; }
+.vista-check input { width: 16px; height: 16px; accent-color: var(--verde); }
+.vista-btn { color: #fff !important; }
+.vista-btn:hover { background: rgba(255,255,255,.15) !important; }
+.vista-nota { font-size: .85rem; opacity: .9; }
+
+.vista-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }
+/* dentro del iframe: sin menú de usuario (no hay sesión de aspirante) */
+.modo-vista .user-chip { display: none; }
+@media (prefers-reduced-motion: reduce) { .vista-wrap { animation: none; } }

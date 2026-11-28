@@ -1172,7 +1172,7 @@
       const leccionesOk = lecciones.every(l => l.completada);
       const aprobado = nPreg ? !!ex.aprobado : leccionesOk;
       let estado;
-      if (!anterioresOk) estado = 'bloqueado';
+      if (!anterioresOk && !asp.vistaLibre) estado = 'bloqueado';   // vistaLibre: vista previa del panel con todo abierto
       else if (aprobado) estado = 'aprobado';
       else if (nPreg && ex.intentos >= reglas.intentosMax) estado = 'agotado';
       else estado = 'disponible';
@@ -1183,7 +1183,7 @@
         _id: m._id, celula: m.celula, titulo: m.titulo, descripcion: m.descripcion || '', estado, lecciones,
         examen: { preguntas: nPreg, intentos: ex.intentos || 0, mejor: ex.mejor, aprobado: !!ex.aprobado,
           restantes: Math.max(0, reglas.intentosMax - (ex.intentos || 0)),
-          habilitado: estado === 'disponible' && leccionesOk && nPreg > 0 }
+          habilitado: estado === 'disponible' && (leccionesOk || !!asp.vistaLibre) && nPreg > 0 }
       };
     });
     const tieneCelula = !!asp.celula && salida.some(m => m.celula === asp.celula);
@@ -2090,6 +2090,41 @@
   }
 
   const admin = {
+    // «Ver como aspirante»: corre las mismas acciones del aspirante con un aspirante de mentira.
+    // Nada se escribe en la base: los cambios viven en «sombra», que el navegador guarda y reenvía.
+    async vistaPrevia({ store, user, body, cripto }) {
+      const que = String(body.que || '');
+      if (!Object.prototype.hasOwnProperty.call(aspirante, que)) throw err(400, 'Acción desconocida: ' + que);
+      const cfg = await cargarConfig(store);
+      const celula = limpiar(body.celula, 40);
+      if (!cfg.celulas.some(c => c.id === celula)) throw err(400, 'Elige una célula.');
+      let sombra = body.sombra && typeof body.sombra === 'object' ? body.sombra : {};
+      if (JSON.stringify(sombra).length > 3000000) sombra = {};   // si creció demasiado, empieza de cero
+      const id = 'vista-' + String((user && (user.cuenta || user.usuario)) || 'admin').replace(/[^a-z0-9_-]/gi, '') + '-' + celula.replace(/[^A-Z0-9]/gi, '');
+      const copia = x => x == null ? x : JSON.parse(JSON.stringify(x));
+      const capa = c => (sombra[c] = sombra[c] && typeof sombra[c] === 'object' ? sombra[c] : {});
+      const coincide = (d, q) => Object.keys(q || {}).every(k => d && d[k] === q[k]);
+      const vs = {
+        async get(c, k) { const o = capa(c); if (Object.prototype.hasOwnProperty.call(o, k)) return copia(o[k]); return c === 'aspirantes' && k === id ? null : store.get(c, k); },
+        async put(c, d) { capa(c)[d._id] = copia(d); return d; },
+        async del(c, k) { capa(c)[k] = null; return true; },
+        async find(c, q) {
+          const o = capa(c), reales = (await store.find(c, q)).filter(d => !Object.prototype.hasOwnProperty.call(o, d._id));
+          return reales.concat(Object.values(o).filter(d => d && coincide(d, q)).map(copia));
+        }
+      };
+      let asp = await vs.get('aspirantes', id);
+      if (!asp) {
+        const hoy = ahora();
+        asp = { _id: id, cedula: '00000000', usuario: 'vista-previa', nombre: 'Aspirante de prueba', email: '', telefono: '', estado: 'aprobado', creado: hoy, aprobadoFecha: hoy, ultimoAcceso: null,
+          cohorte: 'Vista previa', celula, progreso: {}, examenes: {}, vistaPrevia: true,
+          test: { fecha: hoy, respuestas: {}, puntajes: {}, ranking: [], estado: 'asignado', motivo: '', celulaSugerida: celula } };
+      }
+      asp.vistaLibre = body.libre !== false;
+      await vs.put('aspirantes', asp);
+      const r = await aspirante[que]({ store: vs, user: { rol: 'asp', id, v: asp.claveFecha || null }, body: body.data || {}, cripto });
+      return { r, sombra };
+    },
     async resumen({ store, user }) {
       const cfg = await cargarConfig(store);
       const [asps, modulos, cohortes] = await Promise.all([store.find('aspirantes', {}), store.find('modulos', {}), store.find('cohortes', {})]);
@@ -2463,8 +2498,8 @@
   /* ---------- Roles del panel ---------- */
   const PERFILES = {
     admin: { nombre: 'Admin', acciones: '*' },
-    reclutador: { nombre: 'Reclutador', acciones: ['resumen', 'aspirantes', 'aspirante', 'preguntas', 'aprobar', 'cambiarEstado', 'guardarAcceso', 'reiniciarIntentos', 'crearAspirante', 'guardarCohorte', 'metricas', 'cambiarMiClave', 'chats', 'chatHilo', 'chatResponder', 'chatEliminar', 'simResultados', 'simDetalle', 'simCalificar', 'simReiniciar'] },
-    calidad: { nombre: 'Calidad', acciones: ['resumen', 'aspirantes', 'aspirante', 'preguntas', 'metricas', 'cambiarMiClave', 'chats', 'chatHilo', 'chatResponder', 'simResultados', 'simDetalle', 'simCalificar'] }
+    reclutador: { nombre: 'Reclutador', acciones: ['vistaPrevia', 'resumen', 'aspirantes', 'aspirante', 'preguntas', 'aprobar', 'cambiarEstado', 'guardarAcceso', 'reiniciarIntentos', 'crearAspirante', 'guardarCohorte', 'metricas', 'cambiarMiClave', 'chats', 'chatHilo', 'chatResponder', 'chatEliminar', 'simResultados', 'simDetalle', 'simCalificar', 'simReiniciar'] },
+    calidad: { nombre: 'Calidad', acciones: ['vistaPrevia', 'resumen', 'aspirantes', 'aspirante', 'preguntas', 'metricas', 'cambiarMiClave', 'chats', 'chatHilo', 'chatResponder', 'simResultados', 'simDetalle', 'simCalificar'] }
   };
   const limpiarUsuario = u => limpiar(u, 30).toLowerCase();
   function vistaUsuario(u) { return { usuario: u._id, nombre: u.nombre, perfil: u.perfil, activo: u.activo !== false, creado: u.creado, ultimoAcceso: u.ultimoAcceso || null }; }

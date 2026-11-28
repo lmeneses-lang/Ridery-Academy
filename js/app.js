@@ -9,13 +9,37 @@
   const { API, esc, prosa, icon, youtubeId, tipoImagen, toast, confirmar, lightbox, fecha, iniciales } = window.Elx;
   const H = window.ElxHandlers;
   const app = document.getElementById('app');
-  const call = (accion, data) => API.llamar('asp', 'aspirante', accion, data);
+  // «Ver como aspirante» desde el panel: index.html?vista=CÉLULA dentro de un iframe del panel.
+  // Usa la sesión del panel y nada se guarda en la base (el avance de prueba vive en esta pestaña).
+  const QS = new URLSearchParams(location.search);
+  const VISTA = QS.get('vista'), LIBRE = QS.get('libre') !== '0', IR = QS.get('ir');
+  const SOMBRA = 'elx_vista_sombra_' + VISTA;
+  const call = VISTA
+    ? async (accion, data) => {
+      let sombra = {}; try { sombra = JSON.parse(sessionStorage.getItem(SOMBRA) || '{}'); } catch (e) {}
+      const r = await API.llamar('admin', 'admin', 'vistaPrevia', { que: accion, data, celula: VISTA, sombra, libre: LIBRE });
+      try { sessionStorage.setItem(SOMBRA, JSON.stringify(r.sombra || {})); } catch (e) {}
+      return r.r;
+    }
+    : (accion, data) => API.llamar('asp', 'aspirante', accion, data);
+  if (VISTA) document.documentElement.classList.add('modo-vista');
   const S = { asp: null, reglas: null, celulas: [], ruta: null, vista: null, abiertos: {}, post: null, examen: null, seccion: 'formacion', noLeidos: 0, boostActivo: true };
   let limpiezas = [];
   const limpiar = () => { limpiezas.forEach(f => { try { f(); } catch (e) {} }); limpiezas = []; };
 
   /* ---------- Arranque ---------- */
   async function iniciar() {
+    if (VISTA) {
+      cargando();
+      try {
+        await refrescar();
+        const [tipo, id] = String(IR || '').split(':');
+        if (tipo === 'leccion' && S.ruta.modulos.some(m => m.lecciones.some(l => l.id === id))) verCurso({ tipo: 'leccion', id });
+        else if (tipo === 'modulo') { const m = S.ruta.modulos.find(x => x._id === id); const l = m && m.lecciones[0]; verCurso(l ? { tipo: 'leccion', id: l.id } : m ? { tipo: 'examen', modId: m._id } : { tipo: 'inicio' }); }
+        else verCurso({ tipo: 'inicio' });
+      } catch (e) { app.innerHTML = '<div class="empty" style="padding:60px 20px">' + icon('alert') + '<p>' + esc(e.message || 'No se pudo abrir la vista previa.') + '</p></div>'; }
+      return;
+    }
     if (!API.token('asp')) return verInicio();
     cargando();
     try { await refrescar(); verCurso({ tipo: 'inicio' }); } catch (e) { manejar(e); }
@@ -544,7 +568,7 @@
     const pr = el.querySelector('[data-practica]'); if (pr) pr.addEventListener('click', () => irSeccion('boost'));
     contarNumeros(el);
     const gb = el.querySelector('[data-guia]'); if (gb) gb.addEventListener('click', () => guiaBienvenida(true));
-    guiaBienvenida(false);
+    if (!VISTA) guiaBienvenida(false);   // en la vista previa del panel no se interrumpe con la guía
   }
   // Guía de bienvenida: la primera vez (o al tocar «¿Cómo funciona?»). Al cerrarla sigue el recorrido de globitos.
   function guiaBienvenida(forzar) {
@@ -1220,6 +1244,6 @@
     });
   }
 
-  Elx.barraDemo('admin.html' + (window.ElxDemo && !window.ELX_DEMO ? '?demo=1' : ''), 'Abrir panel admin');
+  if (!VISTA) Elx.barraDemo('admin.html' + (window.ElxDemo && !window.ELX_DEMO ? '?demo=1' : ''), 'Abrir panel admin');
   iniciar();
 })();

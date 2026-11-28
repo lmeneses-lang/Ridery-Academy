@@ -75,3 +75,22 @@ Asistente que aparece cuando alguien se queda indeciso en el panel. Todo está e
   4. las preguntas, de una en una: la pregunta, la correcta, 3 incorrectas y el porqué. La correcta queda en una posición al azar.
 - **Antes de guardar** deja cambiar el título o la descripción, o quitar la última pregunta. Si la pieza ya existía, la completa.
 - **Para cambiar los chistes**, edita `CHISTES` al inicio de `js/chucho.js`. El dibujo de Chucho es la función `avatar()`.
+
+## Ver como aspirante (v19)
+
+Para revisar cómo queda lo que cambias sin abrir otra pestaña ni usar una cuenta de aspirante.
+
+- **Dónde está:**
+  - el botón «Ver como aspirante» arriba a la derecha del panel (siempre visible);
+  - «Ver este módulo como aspirante» dentro del editor de cada módulo, que abre la vista justo en ese módulo;
+  - en el paso a paso: Modificar la formación › «Ver la formación como la ve un aspirante».
+- **Se abre una capa encima del panel** con la vista real del aspirante (Mi formación, Boost y Assessment). Arriba hay una barra con:
+  - **Célula:** cambias y ves la ruta de esa célula. Por ejemplo, Orders ve Ridery → Panel Zupper.
+  - **Todo abierto:** entras a cualquier módulo sin aprobar los anteriores. Desmárcalo para verla como un aspirante nuevo, que avanza uno por uno.
+  - **Empezar de cero:** borra el avance de prueba.
+  - **Volver al panel** (o la tecla Esc).
+- **Nada de lo que hagas ahí cuenta.** El servidor corre las mismas acciones del aspirante con un «Aspirante de prueba» que no se guarda en la base. El avance de prueba vive solo en esa pestaña del navegador. No aparece en Postulaciones ni en Métricas.
+- **Técnico:**
+  - acción `vistaPrevia` en `js/handlers.js` (la pueden usar todos los roles);
+  - modo `?vista=CÉLULA` en `js/app.js`;
+  - `verComoAspirante()` en `js/admin.js`.

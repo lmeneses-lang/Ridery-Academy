@@ -91,6 +91,7 @@
 
   function shell() {
     app.innerHTML = '<header class="topbar"><span class="brand"><img class="brand-mark" src="img/logo-192.png" alt="Ridery" width="32" height="32"><span>Ridery Academy <small>· Panel</small></span></span><div class="grow"></div>' +
+      '<button class="btn btn-ver-asp btn-sm" id="ver-asp" title="Ver la formación como la ve un aspirante, sin salir del panel">' + icon('user') + '<span class="hide-sm">Ver como aspirante</span></button>' +
       '<div style="position:relative"><button class="user-chip" id="um" aria-haspopup="true"><span class="avatar avatar-top">' + icon('user') + '</span><span class="hide-sm small">' + esc(A.usuario) + '</span>' + icon('chev') + '</button>' +
       '<div class="menu" id="user-menu" hidden><div style="padding:8px 10px"><b>' + esc(A.usuario) + '</b><div class="small muted">' + esc(ROL_NOMBRE[A.yo.perfil]) + (A.yo.principal ? ' · cuenta principal' : ' · @' + esc(A.yo.usuario)) + '</div></div><hr class="divider">' +
       (A.yo.principal ? '' : '<button id="mi-clave">' + icon('lock') + 'Cambiar mi clave</button>') + '<button id="salir">' + icon('out') + 'Salir</button></div></div></header>' +
@@ -107,6 +108,7 @@
     app.querySelector('#um').addEventListener('click', e => { e.stopPropagation(); menu.hidden = !menu.hidden; });
     document.addEventListener('click', e => { if (!e.target.closest('.menu')) menu.hidden = true; });
     app.querySelector('#salir').addEventListener('click', () => { API.salir('admin'); location.href = 'index.html' + (window.ElxDemo && !window.ELX_DEMO ? '?demo=1' : ''); });
+    app.querySelector('#ver-asp').addEventListener('click', () => verComoAspirante());
     const mc = app.querySelector('#mi-clave'); if (mc) mc.addEventListener('click', cambiarMiClave);
     const aGuia = app.querySelector('#a-guia'); if (aGuia) aGuia.addEventListener('click', async () => {
       if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Tienes cambios sin guardar en este módulo.', ok: 'Salir sin guardar', peligro: true })) return;
@@ -174,7 +176,8 @@
       { k: 'examen', t: 'Cambiar las preguntas de un examen', i: 'quiz' },
       { k: 'modulo', t: 'Crear un módulo nuevo', i: 'book' },
       { k: 'quien', t: 'Elegir qué células ven un módulo de la base', d: 'Por ejemplo, Admin y Office para todas menos Orders', i: 'users' },
-      { k: 'orden', t: 'Cambiar el orden de los módulos', i: 'list' }
+      { k: 'orden', t: 'Cambiar el orden de los módulos', i: 'list' },
+      { k: 'ver', t: 'Ver la formación como la ve un aspirante', d: 'Sin abrir otra pestaña: eliges la célula y la recorres', i: 'user' }
     ],
     aspirantes: [
       { k: 'aspirantes', t: 'Revisar postulaciones', d: 'Aprobar, descartar o dar acceso a la formación', i: 'users', tab: 'aspirantes' },
@@ -230,6 +233,43 @@
     document.body.appendChild(w);
     setTimeout(() => { w.remove(); if (A.guiado) guiado(destino || []); }, reducirMov() ? 900 : 1700);
   }
+  /* ---------- Ver como aspirante (sin salir del panel) ---------- */
+  // Abre la vista del aspirante de una célula en una capa encima del panel. Nada de lo que hagas ahí cuenta.
+  async function verComoAspirante(op) {
+    op = op || {};
+    if (document.querySelector('.vista-wrap')) return;
+    let cel = op.celula && op.celula !== H.COMUN ? op.celula : null;
+    if (!cel && op.modulo && (op.modulo.paraCelulas || []).length) cel = op.modulo.paraCelulas.includes(A.celActiva) ? A.celActiva : op.modulo.paraCelulas[0];
+    if (!cel && A.celActiva && A.celActiva !== H.COMUN) cel = A.celActiva;
+    if (!cel) { try { cel = Elx.Store.get('elx_vista_cel'); } catch (e) {} if (!A.celulas.some(c => c.id === cel)) cel = null; }
+    if (!cel) {   // la primera célula que ya tenga módulos propios
+      try { const t = (await call('modulos', {})).modulos; cel = (A.celulas.find(c => t.some(m => m.celula === c.id)) || {}).id; } catch (e) {}
+      cel = cel || (A.celulas[0] || {}).id;
+    }
+    let libre = true;
+    const demo = /[?&]demo=1\b/.test(location.search) ? '&demo=1' : '';
+    const w = document.createElement('div'); w.className = 'vista-wrap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Ver como aspirante');
+    w.innerHTML = '<div class="vista-bar"><span class="vista-tag">' + icon('user') + 'Viendo como aspirante</span>' +
+      '<label class="vista-campo"><span class="hide-sm">Célula</span><select class="select" id="vista-cel">' + A.celulas.map(c => '<option value="' + esc(c.id) + '"' + (c.id === cel ? ' selected' : '') + '>' + esc(c.nombre) + '</option>').join('') + '</select></label>' +
+      '<label class="vista-check" title="Para revisar cualquier módulo sin tener que aprobar los anteriores"><input type="checkbox" id="vista-libre" checked>Todo abierto</label>' +
+      '<button class="btn btn-ghost btn-sm vista-btn" id="vista-cero" title="Borra el avance de prueba y empieza como aspirante nuevo">' + icon('refresh') + '<span class="hide-sm">Empezar de cero</span></button>' +
+      '<span class="grow"></span><span class="vista-nota hide-sm">Nada de lo que hagas aquí cuenta</span>' +
+      '<button class="btn btn-primary btn-sm" id="vista-salir">' + icon('left') + 'Volver al panel</button></div>' +
+      '<iframe class="vista-frame" title="Vista del aspirante"></iframe>';
+    document.body.appendChild(w); document.body.classList.add('vista-abierta');
+    const fr = w.querySelector('iframe');
+    const cargar = ir => { fr.src = 'index.html?vista=' + encodeURIComponent(cel) + '&libre=' + (libre ? 1 : 0) + (ir ? '&ir=' + encodeURIComponent(ir) : '') + demo; };
+    cargar(op.ir);
+    w.querySelector('#vista-cel').addEventListener('change', e => { cel = e.target.value; try { Elx.Store.set('elx_vista_cel', cel); } catch (x) {} cargar(); toast('Ahora ves la formación de ' + nombreCel(cel)); });
+    w.querySelector('#vista-libre').addEventListener('change', e => { libre = e.target.checked; cargar(); toast(libre ? 'Todo abierto: puedes entrar a cualquier módulo' : 'Como aspirante nuevo: los módulos se abren uno por uno'); });
+    w.querySelector('#vista-cero').addEventListener('click', () => { try { Object.keys(sessionStorage).filter(k => k.startsWith('elx_vista_sombra_')).forEach(k => sessionStorage.removeItem(k)); } catch (e) {} cargar(); toast('Avance de prueba borrado'); });
+    const tecla = e => { if (e.key === 'Escape') cerrar(); };
+    const cerrar = () => { document.removeEventListener('keydown', tecla); w.classList.add('fuera'); document.body.classList.remove('vista-abierta'); setTimeout(() => w.remove(), 260); };
+    w.querySelector('#vista-salir').addEventListener('click', cerrar);
+    document.addEventListener('keydown', tecla);
+    w.querySelector('#vista-salir').focus();
+  }
+
   /* ---------- Chucho: aparece si te quedas indeciso y arma el módulo contigo ---------- */
   function contextoChucho() {
     const c = { zona: 'inicio', cel: null, celNombre: '', pieza: null };
@@ -416,6 +456,7 @@
     const grupo = sel[0].k;
     if (sel.length === 1) return pasoGuia(sel, PREGUNTA[grupo], '', GUIA[grupo].filter(permitido), o => {
       if (o.k === 'armar') return guiado([{ k: 'armar', t: 'Armar paso a paso' }]);
+      if (o.k === 'ver') return verComoAspirante();
       if (o.tab) { guiaCrumbs(sel, o.t); abrir(o.tab); if (!reducirMov() && main.animate) main.animate([{ opacity: 0, transform: 'translateX(48px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' }); return; }
       sig(o);
     });
@@ -1009,7 +1050,7 @@
     const pintar = () => {
       main.innerHTML = '<div><button class="btn btn-ghost btn-sm" id="volver">' + icon('left') + (A.guiado ? 'Volver a «¿Qué quieres hacer hoy?»' : 'Módulos de ' + esc(nombreCel(m.celula))) + '</button></div>' +
         (foco && foco.aviso ? '<div class="notice guia-aviso">' + icon('bolt') + '<span>' + foco.aviso + '</span></div>' : '') +
-        encabezado(m._id ? 'Editar módulo' : 'Nuevo módulo', esc(nombreCel(m.celula))) +
+        encabezado(m._id ? 'Editar módulo' : 'Nuevo módulo', esc(nombreCel(m.celula)), m._id ? '<button class="btn btn-secondary" id="ver-mod">' + icon('user') + 'Ver este módulo como aspirante</button>' : '') +
         '<div class="card stack"><div class="field"><label for="m-t">Título del módulo</label><input class="input" id="m-t" value="' + esc(m.titulo) + '" placeholder="Ej. Pagos y reembolsos"></div>' +
         '<div class="field"><label for="m-d">Descripción corta</label><input class="input" id="m-d" value="' + esc(m.descripcion) + '" placeholder="Qué aprende el aspirante en este módulo"></div>' +
         (m.celula === H.COMUN ? '<div class="field"><span class="label-like">¿Qué células ven este módulo?</span><span class="hint">Si no marcas ninguna, lo ven todas. Ejemplo: Admin y Office para todas menos Orders; Panel Zupper solo para Orders.</span><div class="checks" id="m-cels">' +
@@ -1032,6 +1073,10 @@
       main.querySelector('#add-e').addEventListener('click', () => { m.examen.preguntas.push({ texto: '', opciones: ['', '', '', ''], correcta: 0, explicacion: '' }); abiertos.e.add(m.examen.preguntas.length - 1); marcar(); pintar(); });
       const salir = async () => { if (dirty && !await confirmar({ titulo: '¿Salir sin guardar?', texto: 'Perderás los cambios de este módulo.', ok: 'Salir sin guardar', peligro: true })) return; dirty = false; volverContenido(); };
       main.querySelector('#volver').addEventListener('click', salir);
+      const vm = main.querySelector('#ver-mod'); if (vm) vm.addEventListener('click', async () => {
+        if (dirty && !await confirmar({ titulo: 'Tienes cambios sin guardar', texto: 'La vista previa muestra lo último guardado. Guarda primero si quieres ver tus cambios.', ok: 'Ver igual', cancelar: 'Seguir editando' })) return;
+        verComoAspirante({ celula: m.celula, ir: 'modulo:' + m._id, modulo: m });
+      });
       main.querySelector('#cancel').addEventListener('click', salir);
       main.querySelector('#save').addEventListener('click', async () => {
         const peso = JSON.stringify(m).length;
