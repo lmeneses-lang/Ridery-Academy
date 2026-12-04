@@ -561,3 +561,14 @@ body.zd-abierto { overflow: hidden; }
 .zd-cierre { display: flex; gap: 8px; align-items: flex-start; background: var(--z-yellow-soft); color: var(--z-fg); border: 1px solid #f3cf9c; border-radius: 6px; padding: 8px 10px; font-size: 13px; margin-bottom: 8px; }
 .zd-cierre svg { color: var(--z-yellow); flex: none; margin-top: 1px; }
 .zd-sacude { animation: zf-sacude .5s both; border-color: var(--z-red) !important; }
+
+/* Nota interna y Ridebot (M&P) */
+.zd-nota .zd-msg-b { background: #FFF4DC; border: 1px solid #F0D9A6; color: #5B3D00; }
+.zd-nota-tag { display: inline-block; background: #F7E3B5; color: #6B4700; font-size: .72rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; }
+.zd-bot .zd-msg-b { background: #EEF3F1; }
+.zd-bot-av { background: #38CEA6 !important; color: #0F111E !important; }
+.zd-canal { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 2px 6px; border-radius: 6px; }
+.zd-canal:hover { background: rgba(56,206,166,.15); }
+.zd-comp-nota { background: #FFF8E8; border-color: #F0D9A6 !important; }
+.zd-comp-nota textarea { background: #FFFDF6; }
+.zd-link-nota { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; }

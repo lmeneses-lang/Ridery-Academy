@@ -20,6 +20,7 @@
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', book: '<path d="M4 4h7a3 3 0 0 1 3 3v13a2 2 0 0 0-2-2H4zM20 4h-6"/>',
     search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
     grid: '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>', x: '<path d="M18 6 6 18M6 6l12 12"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/>', chat: '<rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4M9 13h.01M15 13h.01"/>',
     chev: '<path d="m6 9 6 6 6-6"/>', up: '<path d="m18 15-6-6-6 6"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
     wa: '<path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 1.8.9c-.3 1-1.3 1.6-2.3 1.4-2.8-.5-5.6-3.3-6-6-.2-1 .4-2 1.4-2.3l.9 1.8z"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', store: '<path d="M4 9 5.5 4h13L20 9"/><path d="M4 9h16v2a3 3 0 0 1-5.3 2 3 3 0 0 1-5.4 0A3 3 0 0 1 4 11z"/><path d="M5 13v7h14v-7"/>',
@@ -74,7 +75,7 @@
   }
 
   /* ---------- Estado ---------- */
-  const Z = { ses: null, call: null, alSalir: null, delta: 0, tab: 'home', abiertos: [], borrador: {}, seleccion: {}, motivo: {}, estadoSel: {}, llegados: new Set(), escribiendo: {}, nudge: {},
+  const Z = { ses: null, call: null, alSalir: null, delta: 0, tab: 'home', abiertos: [], borrador: {}, borradorNota: {}, canal: {}, seleccion: {}, motivo: {}, estadoSel: {}, llegados: new Set(), escribiendo: {}, nudge: {},
     vista: 'nuevos', filtros: { orden: '', usuario: '', comercio: '', c: '', e: '', pago: '' }, orden: null, menu: null, timers: [], root: null, silencio: false, enviando: false,
     titulo: document.title, flash: null, esperaDesde: {}, oscuro: false };
   const ahora = () => Date.now() + Z.delta;
@@ -88,7 +89,7 @@
   const ticket = id => Z.ses.tickets.find(t => t.id === id);
   const orden = id => Z.ses.ordenes.find(o => o.id === id);
   const visibles = () => Z.ses.tickets.filter(t => Z.llegados.has(t.id));
-  const ESTADO_COLOR = { nuevo: 'naranja', abierto: 'rojo', pendiente: 'azul', 'sin-respuesta': 'azul', resuelto: 'gris', abandonado: 'gris' };
+  const ESTADO_COLOR = { nuevo: 'naranja', abierto: 'rojo', pendiente: 'azul', 'sin-respuesta': 'azul', incidencia: 'azul', resuelto: 'gris', abandonado: 'gris' };
   const estadoTxt = t => t.estadoTicket === 'nuevo' ? 'Nuevo' : t.estadoTicket === 'abandonado' ? 'Abandonado' : (Z.ses.estadosTicket[t.estadoTicket] || 'Abierto');
   // Segundos que le quedan al cliente antes de abandonar (null si no está esperando respuesta)
   const restanteAbandono = t => (!Z.ses.abandono || t.cerrado || Z.escribiendo[t.id] || !t.esperaCliente || !Z.llegados.has(t.id)) ? null : Z.ses.abandono - (segSesion() - (t.ultimoCliente != null ? t.ultimoCliente : t.llegada));
@@ -119,7 +120,7 @@
     Z.ses = r.sesion; Z.delta = Date.parse(Z.ses.ahora) - Date.now();
     if (window.ElxSimAdmin) window.ElxSimAdmin.reiniciar();
     Z.admin = (Z.ses.herramientas || []).includes('admin'); Z.app = 'zendesk';
-    Object.assign(Z, { tab: 'home', abiertos: [], borrador: {}, seleccion: {}, motivo: {}, estadoSel: {}, escribiendo: {}, nudge: {}, orden: null, menu: null, esperaDesde: {}, terminando: false, vista: 'nuevos' });
+    Object.assign(Z, { tab: 'home', abiertos: [], borrador: {}, borradorNota: {}, canal: {}, seleccion: {}, motivo: {}, estadoSel: {}, escribiendo: {}, nudge: {}, orden: null, menu: null, esperaDesde: {}, terminando: false, vista: 'nuevos' });
     try { Z.oscuro = localStorage.getItem('elx_zd_oscuro') === '1'; } catch (e) {}
     Z.llegados = new Set(Z.ses.tickets.filter(t => t.llegada != null && t.llegada <= segSesion()).map(t => t.id));
     Z.ses.tickets.forEach(t => { if (t.motivo) Z.motivo[t.id] = t.motivo; });
@@ -312,6 +313,10 @@
   /* ---------- Ticket ---------- */
   function burbuja(m, t) {
     if (m.de === 'sistema') return '<div class="zd-sis">' + esc(m.t) + '</div>';
+    // Nota interna: solo la ve el equipo
+    if (m.de === 'nota') return '<div class="zd-msg ag zd-nota"><span class="zd-msg-av">' + ic('user') + '</span><div class="zd-msg-c"><div class="zd-msg-h"><b>Tú</b> <span class="zd-nota-tag">Nota interna</span></div><div class="zd-msg-b">' + esc(m.t).replace(/\n/g, '<br>') + '</div></div></div>';
+    // Mensajes del bot de Ridery (Ridebot) antes de que entre el agente
+    if (m.de === 'cliente' && /^\[Ridebot\]\s*/.test(m.t)) return '<div class="zd-msg ag zd-bot"><span class="zd-msg-av zd-bot-av">' + ic('chat') + '</span><div class="zd-msg-c"><div class="zd-msg-h"><b>Ridebot</b></div><div class="zd-msg-b">' + esc(m.t.replace(/^\[Ridebot\]\s*/, '')) + '</div></div></div>';
     const cli = m.de === 'cliente';
     let cuerpo = esc(m.t).replace(/\n/g, '<br>');
     if (/^\[foto\]/.test(m.t)) { const d = m.t.replace(/^\[foto\]\s*/, ''); cuerpo = '<button class="zd-foto" data-foto="' + esc(d) + '"><img src="' + fotoSVG(d) + '" alt="Foto enviada por el cliente: ' + esc(d) + '"><span>IMG_' + t.numero + '.jpg<small>JPEG · clic para ver</small></span></button>'; }
@@ -320,14 +325,15 @@
   }
   function vistaTicket(main, t) {
     const nombre = t.cliente.nombre.split(' ')[0];
-    const tags = ['whatsapp', Z.admin ? 'trips' : 'orders', 'sentiment__' + (t.nivel >= 3 ? 'neutral' : 'negative'), 'sentiment_confidence__high', 'language_es'];
+    const mp = /^mp-/.test(Z.ses.nivel);
+    const tags = ['whatsapp', mp ? 'mp' : Z.admin ? 'trips' : 'orders', 'sentiment__' + (t.nivel >= 3 ? 'neutral' : 'negative'), 'sentiment_confidence__high', 'language_es'];
     if (!Z.estadoSel[t.id]) Z.estadoSel[t.id] = t.estadoTicket === 'nuevo' ? 'abierto' : t.estadoTicket;
     main.innerHTML = '<div class="zd-ticket">' +
       '<div class="zd-sub"><span class="zd-crumb">Organización (crear)</span><span class="zd-crumb">' + esc(nombre) + '</span><span class="zd-crumb act"><span class="zd-estado ' + ESTADO_COLOR[t.estadoTicket] + '">' + esc(estadoTxt(t)) + '</span> Ticket #' + t.numero + '</span></div>' +
       '<div class="zd-cols">' +
       '<aside class="zd-campos"><div class="zd-aviso">' + ic('info') + '<span>Ticket actualizado</span></div>' +
       '<div class="zd-campo"><label>Etiquetas</label><div class="zd-tags">' + tags.map(x => '<span>' + esc(x) + ' ×</span>').join('') + '</div></div>' +
-      '<div class="zd-campo"><label for="zd-motivo">Motivo de Contacto | ' + (/^celulas/.test(Z.ses.nivel) ? 'Células' : Z.admin ? 'Trips' : 'Orders') + '</label><select id="zd-motivo"' + (t.cerrado ? ' disabled' : '') + '><option value="">-</option>' +
+      '<div class="zd-campo"><label for="zd-motivo">Motivo de Contacto | ' + (mp ? 'M&P' : /^celulas/.test(Z.ses.nivel) ? 'Células' : Z.admin ? 'Trips' : 'Orders') + '</label><select id="zd-motivo"' + (t.cerrado ? ' disabled' : '') + '><option value="">-</option>' +
         Z.ses.motivos.map(m => '<option' + ((Z.motivo[t.id] || '') === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('') + '</select></div>' +
       '<div class="zd-campo"><label>Calificación</label><input disabled></div>' +
       '<label class="zd-check"><input type="checkbox" disabled> Cerrar el Ticket</label>' +
@@ -375,20 +381,46 @@
     }
   }
   // ¿La última palabra (sin contar avisos del sistema) es del cliente?
-  function ultimoCliente(t) { const m = t.chat.filter(x => x.de !== 'sistema'); return !!m.length && m[m.length - 1].de === 'cliente'; }
+  function ultimoCliente(t) { const m = t.chat.filter(x => x.de !== 'sistema' && x.de !== 'nota'); return !!m.length && m[m.length - 1].de === 'cliente'; }
+  // Compositor de nota interna (como en Zendesk: WhatsApp ▾ → Nota interna)
+  function compositorNota(t) {
+    const texto = Z.borradorNota[t.id] || '';
+    return '<div class="zd-comp zd-comp-nota"><div class="zd-comp-h"><button class="zd-canal" data-canal="wa">' + ic('edit') + ' Nota interna ' + ic('chev') + '</button><span class="grow"></span><span class="zd-muted">Solo la ve el equipo, no el cliente</span></div>' +
+      '<textarea id="zd-nota" rows="3" placeholder="Ej.: Conductor ID 418806 pregunta por qué tiene la cuenta bloqueada. Se transfiere a Supply." maxlength="1000" spellcheck="false">' + esc(texto) + '</textarea>' +
+      '<div class="zd-comp-f"><span class="grow"></span><button class="zd-link" data-canal="wa">Volver a WhatsApp</button><button class="zd-link fuerte" data-enviar-nota' + (texto.trim().length >= 5 ? '' : ' disabled') + '>Enviar nota</button></div></div>';
+  }
   function compositor(t) {
+    if (!t.cerrado && !t.abandonado && Z.canal[t.id] === 'nota') return compositorNota(t);
     if (t.abandonado) return '<div class="zd-comp zd-comp-fin zd-comp-mal">El cliente abandonó la conversación porque tardaste demasiado en responder. Ya no puedes escribirle.</div>';
     if (t.cerrado) return '<div class="zd-comp zd-comp-fin">Ticket enviado como <b>' + esc(estadoTxt(t)) + '</b> · Motivo: <b>' + esc(t.motivo || Z.motivo[t.id] || '—') + '</b></div>';
-    if (Z.escribiendo[t.id]) return '<div class="zd-comp zd-comp-fin">Esperando la respuesta del cliente…</div>';
-    if (t.listo && !t.cierre && !ultimoCliente(t)) return '<div class="zd-comp zd-comp-fin">' + ic('info') + ' El cliente no ha vuelto a escribir. Elige el <b>Motivo de contacto</b> y envía el ticket con el estatus que corresponda.</div>';
+    const botonNota = '<button class="zd-link zd-link-nota" data-canal="nota">' + ic('edit') + 'Nota interna</button>';
+    if (Z.escribiendo[t.id]) return '<div class="zd-comp zd-comp-fin">Esperando la respuesta del cliente… ' + botonNota + '</div>';
+    if (t.listo && !t.cierre && !ultimoCliente(t)) return '<div class="zd-comp zd-comp-fin">' + ic('info') + ' El cliente no ha vuelto a escribir. Elige el <b>Motivo de contacto</b> y envía el ticket con el estatus que corresponda. ' + botonNota + '</div>';
     const sel = Z.seleccion[t.id], texto = Z.borrador[t.id] != null ? Z.borrador[t.id] : '';
-    return '<div class="zd-comp"><div class="zd-comp-h">' + ic('wa') + ' WhatsApp ' + ic('chev') + '<span class="grow"></span><span class="zd-muted">Sugerencias · o escribe tu propia respuesta</span></div>' +
+    return '<div class="zd-comp"><div class="zd-comp-h"><button class="zd-canal" data-canal="nota" title="Cambiar a nota interna">' + ic('wa') + ' WhatsApp ' + ic('chev') + '</button><span class="grow"></span><span class="zd-muted">Sugerencias · o escribe tu propia respuesta</span></div>' +
       (t.listo ? '<div class="zd-cierre">' + ic('info') + '<span>El cliente escribió de último. <b>Dale tu respuesta final</b> antes de enviar el ticket: nunca se envía un ticket con la última palabra del cliente.</span></div>' : '') +
       '<div class="zd-sug" role="listbox" aria-label="Respuestas sugeridas">' + t.opciones.map(o => '<button role="option" aria-selected="' + (sel === o.i) + '" class="' + (sel === o.i ? 'act' : '') + '" data-op="' + o.i + '">' + esc(o.t) + '</button>').join('') + '</div>' +
       '<textarea id="zd-txt" rows="3" placeholder="Escribe tu respuesta o elige una sugerencia" maxlength="1000" spellcheck="false">' + esc(texto) + '</textarea>' +
       '<div class="zd-comp-f">' + ic('smile') + ic('clip') + ic('link') + ic('mic') + '<span class="grow"></span><span class="zd-muted small" data-modo>' + (sel != null ? 'Respuesta sugerida' : texto.trim() ? 'Tu respuesta' : '') + '</span><button class="zd-link fuerte" data-enviar' + (texto.trim() ? '' : ' disabled') + '>Enviar</button></div></div>';
   }
   function enlazarCompositor(main, t) {
+    main.querySelectorAll('[data-canal]').forEach(b => b.addEventListener('click', () => {
+      Z.canal[t.id] = b.dataset.canal === 'nota' ? 'nota' : 'wa'; pintarCuerpo();
+      const f = Z.root.querySelector(Z.canal[t.id] === 'nota' ? '#zd-nota' : '#zd-txt'); if (f) f.focus();
+    }));
+    const tn = main.querySelector('#zd-nota');
+    if (tn) {
+      const bn = main.querySelector('[data-enviar-nota]');
+      tn.addEventListener('input', () => { Z.borradorNota[t.id] = tn.value; bn.disabled = tn.value.trim().length < 5; });
+      bn.addEventListener('click', async () => {
+        const texto = tn.value.trim(); if (texto.length < 5 || Z.enviando) return;
+        Z.enviando = true;
+        try { await Z.call('simNota', { sesion: Z.ses.id, ticket: t.id, texto }); t.chat.push({ de: 'nota', t: texto }); delete Z.borradorNota[t.id]; Z.canal[t.id] = 'wa'; toast('Nota interna guardada'); pintarCuerpo(); }
+        catch (e) { manejar(e); }
+        Z.enviando = false;
+      });
+      return;
+    }
     const ta = main.querySelector('#zd-txt'); if (!ta) return;
     const btn = main.querySelector('[data-enviar]'), modo = main.querySelector('[data-modo]');
     const refrescar = () => {

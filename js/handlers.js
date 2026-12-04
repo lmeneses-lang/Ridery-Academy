@@ -139,6 +139,74 @@
         q('e1', 'Un usuario perdió sus KM de referidos por vencimiento. ¿Qué haces?', ['Nada', 'Abonarlos en Add Wallet con la tipificación «vencimiento de referidos»', 'Crear otra cuenta', 'Enviar un correo'], 1, 'Se abona manualmente con esa tipificación.'),
         q('e2', 'Un viaje en efectivo aparece cancelado pero sí se hizo. ¿Se reactiva?', ['Sí, siempre', 'No: los viajes en efectivo no se reactivan', 'Solo de noche', 'Solo si es Moto'], 1, 'Solo se reactivan los viajes pagados por la app.')
       ] } },
+    { _id: 'm-mp-1', celula: 'MATCH AND PRICING', orden: 1, titulo: 'Bienvenida a Match and Pricing',
+      descripcion: 'Qué atiende M&P y cómo llegan los tickets.',
+      lecciones: [
+        { id: 'l-mp1-1', titulo: 'Qué hace Match and Pricing', youtube: '', imagenes: [],
+          contenido: 'Match and Pricing (M&P) atiende lo que tiene que ver con cómo se asignan los viajes y cuánto cuestan:\n\n- Conductores que no reciben viajes.\n- El mapa de calor (dónde hay más demanda).\n- La tasa de cancelación de los conductores.\n- Tarifas dinámicas: por qué un viaje cuesta más o menos.\n\nLos tickets llegan a Zendesk por WhatsApp o por Mensajería, con el «Formulario de Ticket | M&P». Antes de que entres, el bot (Ridebot) ya le hizo preguntas al cliente y le pidió su ID.' }
+      ],
+      examen: { preguntas: [
+        q('e1', '¿Cuál de estos casos es de M&P?', ['Un conductor con la póliza vencida', 'Un conductor que lleva una hora conectado y no recibe viajes', 'Un pago semanal que no llegó', 'Un pedido de Zupper atrasado'], 1, 'Que no le entren viajes es de M&P.'),
+        q('e2', '¿Qué hace el bot antes de que entres al ticket?', ['Nada', 'Le pregunta cosas al cliente y le pide su ID', 'Cierra el ticket', 'Llama al conductor'], 1, 'El Ridebot ya pidió el ID: revisa el chat antes de volver a pedirlo.')
+      ] } },
+    { _id: 'm-mp-2', celula: 'MATCH AND PRICING', orden: 2, titulo: 'Cómo se atiende un ticket en M&P',
+      descripcion: 'Los pasos de cada ticket, de principio a fin.',
+      lecciones: [
+        { id: 'l-mp2-1', titulo: 'Paso a paso', youtube: '', imagenes: [],
+          contenido: '1. Lee todo lo que el cliente ya habló con el bot. Si ya dio su ID, no se lo vuelvas a pedir.\n2. Saluda con tu nombre: «¡Hola! Soy [tu nombre] del equipo Ridery. ¿En qué puedo ayudarte?».\n3. Si falta el ID: «¿Me puede indicar su ID? Por favor».\n4. Revisa en el Admin (Service Providers para conductores, Trips para viajes).\n5. Si es de M&P, resuelve y explica. Si no es de M&P, lee la lección de transferir.\n6. Elige el «Motivo de Contacto | M&P».\n7. Envía el ticket con el estatus que corresponde: Abierto, En gestión, Cliente o conductor no responde, Incidencia técnica reportada o Resuelto. Nunca lo envíes con la última palabra del cliente.' },
+        { id: 'l-mp2-2', titulo: 'Cuando no es de M&P: transferir', youtube: '', imagenes: [],
+          contenido: 'Cuenta bloqueada, póliza vencida, pagos y otros temas los atiende otro equipo. En ese caso:\n\n1. Avísale al cliente: «Su consulta requiere la intervención de nuestro departamento encargado. Voy a transferirle con ellos para que puedan brindarle la asistencia necesaria. Le transfiero en este momento y agradezco su paciencia».\n2. Cambia de WhatsApp a Nota interna y copia lo que pidió el cliente (con su ID), para que el otro equipo no le vuelva a preguntar.\n3. Elige el motivo y deja el ticket Abierto para reasignarlo al grupo que corresponde.' }
+      ],
+      examen: { preguntas: [
+        q('e1', 'El cliente ya le dio su ID al bot. ¿Qué haces?', ['Se lo vuelvo a pedir', 'Lo uso y reviso en el Admin', 'Cierro el ticket', 'Le pido la cédula'], 1, 'Si ya lo dio, úsalo: pedirlo de nuevo molesta al cliente.'),
+        q('e2', 'Antes de transferir un caso que no es de M&P, ¿qué dejas?', ['Nada', 'Una nota interna con lo que pidió el cliente', 'Un mensaje en Slack', 'El ticket en Resuelto'], 1, 'La nota interna evita que el otro equipo le vuelva a preguntar.'),
+        q('e3', 'El último mensaje es del conductor. ¿Puedes enviar el ticket?', ['Sí', 'No: primero le respondo', 'Solo si es Abierto', 'Solo de noche'], 1, 'Nunca se envía un ticket con la última palabra del cliente.')
+      ] } },
+    { _id: 'm-mp-3', celula: 'MATCH AND PRICING', orden: 3, titulo: 'Casos comunes de M&P',
+      descripcion: 'Qué responder en los casos que más se repiten.',
+      lecciones: [
+        { id: 'l-mp3-1', titulo: 'Los casos que más llegan', youtube: '', imagenes: [],
+          contenido: '- No recibe viajes: revisa en Service Providers que la cuenta esté aprobada y en línea. Si todo está bien, explica que hay poca demanda en su zona y que se mueva a las zonas en rojo del mapa de calor, con el GPS activo y la app abierta.\n- Mapa de calor: se desbloquea al completar 3 viajes. Revisa cuántos lleva y dile cuántos le faltan.\n- Tasa de cancelación: el sistema cuenta todas las cancelaciones automáticamente y no se revierte. Puede reportar a los usuarios que no se presentan (con el ID del viaje) para que se tomen medidas.\n- Tarifa dinámica: el precio no es fijo; se calcula automáticamente según la demanda en la zona y la hora. Se cobra el precio que el usuario aceptó al pedir el viaje.' }
+      ],
+      examen: { preguntas: [
+        q('e1', '¿Cuántos viajes debe completar un conductor para ver el mapa de calor?', ['1', '3', '10', 'Ninguno'], 1, 'Se desbloquea con 3 viajes completados.'),
+        q('e2', 'Un conductor pide que le bajen la tasa de cancelación. ¿Qué le dices?', ['Ya se la bajé', 'Que el sistema la cuenta automáticamente y no se revierte, pero puede reportar a los usuarios que no se presentan', 'Que no cancele más', 'Que escriba otro día'], 1, 'No se revierte; reportar al usuario sí ayuda.')
+      ] } },
+    { _id: 'm-sup-1', celula: 'SUPPLY', orden: 1, titulo: 'Bienvenida a Supply',
+      descripcion: 'Qué atiende Supply y cómo se empieza cada ticket.',
+      lecciones: [
+        { id: 'l-sup1-1', titulo: 'Qué hace Supply', youtube: '', imagenes: [],
+          contenido: 'Supply atiende a los conductores (riders) y a los aspirantes a conductor:\n\n- Pólizas de seguro RCV: pagos, pólizas vencidas o anuladas y vehículos inhabilitados.\n- Aspirantes: dónde están las oficinas, cómo registrarse y la inspección presencial.\n- Cambios en la cuenta del conductor: foto, correo, vehículo.\n- Suspensiones y strikes.\n\nLos tickets llegan a Zendesk con el «Formulario de Ticket | Supply». Siempre eliges el «Motivo de Contacto | Supply».' },
+        { id: 'l-sup1-2', titulo: 'Cómo empezar cada ticket', youtube: '', imagenes: [],
+          contenido: '1. Saluda, pregunta cómo está y desde qué ciudad escribe.\n2. Pide el ID de conductor: «¿Me compartes tu ID de conductor? Lo encuentras en el menú de la app, donde aparece tu foto de perfil».\n3. Anota el ID y el nombre en las Notas del usuario en Zendesk (panel derecho).\n4. Búscalo en el Admin (Service Providers). En la lista de vehículos del conductor está la placa.\n5. Cierra con amabilidad e invita a calificar la atención. Nunca envíes el ticket con la última palabra del cliente.\n\nImportante: nunca pidas ni aceptes contraseñas. Si el conductor manda la suya, dile que no la comparta y que la cambie.' }
+      ],
+      examen: { preguntas: [
+        q('e1', '¿Dónde encuentra el conductor su ID?', ['En su cédula', 'En el menú de la app, donde aparece su foto de perfil', 'En el correo de bienvenida', 'En la placa'], 1, 'El ID está en el menú de la app.'),
+        q('e2', 'Un conductor te manda su teléfono y su contraseña. ¿Qué haces?', ['Entro a su cuenta para ayudarlo', 'Le digo que nunca comparta su contraseña, que la cambie, y le pido solo su ID', 'La anoto en las notas', 'Lo ignoro'], 1, 'Las contraseñas no se piden ni se usan.')
+      ] } },
+    { _id: 'm-sup-2', celula: 'SUPPLY', orden: 2, titulo: 'Pólizas RCV',
+      descripcion: 'Revisar la póliza en la Oficina y explicar cómo pagarla.',
+      lecciones: [
+        { id: 'l-sup2-1', titulo: 'Revisar la póliza en la Oficina', youtube: '', imagenes: [],
+          contenido: 'En la Oficina (oficina.ridery.app) → RCV → Lista de vehículos RCV, busca por la placa del vehículo. Verás:\n\n- Estatus del vehículo: Aprobado, Inhabilitado, Por aprobar o Documentos faltantes.\n- Estatus de la póliza: Activa o Anulada.\n- En el detalle (el ojo): aseguradora, número de póliza, fechas, frecuencia de pago (mensual o trimestral) y las cuotas, cada una «Cobrado» o «Pendiente por cobrar». Las pendientes con fecha pasada son deuda.' },
+        { id: 'l-sup2-2', titulo: 'Qué responder', youtube: '', imagenes: [],
+          contenido: '- Póliza activa con cuotas pendientes: el pago se hace directamente en la página de Seguros Venezuela (mipolizaonline.segurosvenezuela.com/payments). La validación del pago no se hace por nuestro chat: la gestiona con el seguro, por el chat de soporte de su página. Después de su aval, nos escribe y corroboramos el estatus.\n- Si la deuda pasa de 3 meses, Seguros Venezuela anula la póliza automáticamente y el vehículo queda inhabilitado en la app. Ya no se puede pagar la vieja: debe adquirir una póliza RCV nueva (plan Ultra).' }
+      ],
+      examen: { preguntas: [
+        q('e1', '¿Dónde paga el conductor su póliza RCV?', ['Por el chat de Ridery', 'En la página web de Seguros Venezuela', 'En la oficina de Ridery', 'Con un agente por transferencia'], 1, 'El pago y su validación son con el seguro.'),
+        q('e2', 'La póliza aparece «Anulada» por deuda de más de 3 meses. ¿Qué le dices?', ['Que pague las cuotas atrasadas', 'Que debe adquirir una póliza RCV nueva (plan Ultra)', 'Que ya lo habilitaste', 'Que espere'], 1, 'Una póliza anulada no se paga: se compra una nueva.'),
+        q('e3', '¿Dónde buscas la póliza de un vehículo?', ['En Trips', 'En la Oficina → RCV, por la placa', 'En Reviews', 'En Zendesk'], 1, 'Lista de vehículos RCV, buscando por placa.')
+      ] } },
+    { _id: 'm-sup-3', celula: 'SUPPLY', orden: 3, titulo: 'Aspirantes y registro',
+      descripcion: 'Oficinas, pasos del registro e inspección presencial.',
+      lecciones: [
+        { id: 'l-sup3-1', titulo: 'Oficinas y registro', youtube: '', imagenes: [],
+          contenido: '- Oficinas: da la dirección de la oficina de su ciudad con el horario (lunes a viernes, 8:30 a. m. a 4:30 p. m.) y el enlace del mapa. Todas las oficinas están en linktr.ee/OficinasAtencionalConductor. Si dice que no la encuentra, mándale la ubicación y pregúntale si está cerca.\n- Registro: descarga la app «Ridery Conductores», completa el registro paso a paso y sube fotos claras de la cédula, la licencia, el certificado médico vial y los datos del vehículo. Al terminar, su perfil queda en «Inspección presencial» y el equipo lo contacta para los siguientes pasos.\n- Si hay que hacer un cambio que no puede hacer él (por ejemplo, otro vehículo), prepara el reporte y dale el número del ticket: cuando escriba de nuevo, debe mencionarlo.' }
+      ],
+      examen: { preguntas: [
+        q('e1', '¿En qué estatus queda el aspirante al terminar su registro?', ['Aprobado', 'Inspección presencial', 'Suspendido', 'Documentos faltantes'], 1, 'Luego el equipo lo contacta para los siguientes pasos.'),
+        q('e2', '¿Qué le das al aspirante cuando dejas un reporte?', ['Nada', 'El número del ticket para que lo mencione al escribir', 'Tu teléfono', 'Su contraseña'], 1, 'Con el número, el siguiente agente encuentra su caso.')
+      ] } },
     { _id: 'm-fraud-1', celula: 'FRAUD', orden: 1, titulo: 'Señales de fraude',
       descripcion: 'Patrones que indican que una cuenta necesita revisión.',
       lecciones: [
@@ -389,7 +457,8 @@
 
   /* Estatus del ticket (como el botón «Enviar como…» de Zendesk). Abierto deja el ticket en tu bandeja;
      los demás lo sacan. Cada caso dice en «estados» cuál(es) son correctos (por defecto: resuelto). */
-  const SIM_ESTADOS_TICKET = { abierto: 'Abierto', pendiente: 'PENDIENTE', 'sin-respuesta': 'Aún no recibimos respuesta', resuelto: 'Resuelto' };
+  // Los mismos estatus del «Enviar como» de Zendesk de Ridery
+  const SIM_ESTADOS_TICKET = { abierto: 'Abierto', pendiente: 'En gestión', 'sin-respuesta': 'Cliente o conductor no responde', incidencia: 'Incidencia técnica reportada', resuelto: 'Resuelto' };
 
   /* Niveles: el aspirante empieza en Básico y desbloquea el siguiente al terminar el anterior.
      maxAbiertos > 0 → los tickets llegan de forma progresiva (nunca más de N abiertos a la vez);
@@ -774,16 +843,252 @@
       casos: ['cel-referidos', 'cel-autenticacion', 'cel-no-realizado', 'cel-suspendido', 'cel-strikes', 'cel-pago-rebotado', 'cel-bad-review', 'cel-efectivo'] }
   );
   SIM_RUTAS.CELULAS = 'Células · Zendesk + Admin completo';
+
+  /* ---------- Match and Pricing: cómo se atiende en Zendesk (de las grabaciones del equipo, con datos inventados) ----------
+     El bot (Ridebot) ya hizo sus preguntas y pidió el ID. El agente: saluda, pide el ID si falta, revisa en el Admin,
+     resuelve si es de M&P o, si no lo es, avisa que transfiere, deja una NOTA INTERNA con lo que pidió el cliente y deja
+     el ticket Abierto para reasignarlo. Siempre elige el Motivo de Contacto | M&P y el estatus. */
+  const TRANSFIERO = 'Su consulta requiere la intervención de nuestro departamento encargado. Voy a transferirle con ellos para que puedan brindarle la asistencia necesaria. Le transfiero en este momento y agradezco su paciencia.';
+  SIM_CASOS_DEFAULT.push(
+    { id: 'mp-no-recibe', celula: 'MATCH AND PRICING', activo: true, llegada: 0, humor: 2, asunto: 'Conductor: no me sale ningún servicio', consulta: { herramienta: 'admin', id: 'p:427305' },
+      cliente: { nombre: 'Johan Medina', telefono: '+584248871530', notas: 'Conductor: ID 427305' },
+      motivo: 'M&P : Rider reporta que no recibe viajes',
+      pasos: [
+        { cliente: ['[Ridebot] ¿Lograste activar el mapa de calor en tu app?', 'No, todavía necesito ayuda', '[Ridebot] Por favor indícame tu ID, ya se unirá un agente para apoyarte.', '427305', 'Tengo una hora conectado y no me sale ningún servicio, no sé qué pasa'],
+          opciones: [
+            op('buena', '¡Hola, Johan! Gracias por escribir a Ridery. Ya tengo tu ID; dame un momento mientras reviso tu cuenta.', 'Ok, gracias', 1),
+            op('regular', '¿Me puede indicar su ID? Por favor', 'Ya se lo di arriba… 427305', -1),
+            op('mala', 'Hola, debe esperar que le entren viajes.', 'Llevo una hora esperando…', -2)
+          ], otro: ['Ok'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', 'Revisé tu cuenta: está activa, aprobada y en línea, así que no hay ningún bloqueo. En este momento hay poca demanda en tu zona. Te recomiendo moverte hacia las zonas en rojo del mapa de calor, tener el GPS activo y la app abierta en primer plano.', 'Ah ok, me voy a mover hacia el centro entonces', 1),
+            op('regular', 'Cierre sesión y vuelva a entrar.', 'Ya lo hice y sigue igual', -1),
+            op('mala', 'Su cuenta debe estar bloqueada, voy a transferirlo.', '¿Bloqueada? Si estoy en línea…', -2)
+          ], otro: ['¿Y entonces qué hago?'] },
+        { cliente: [],
+          opciones: [
+            op('buena', '¡Con gusto! Si en un rato sigues sin recibir servicios, escríbenos y lo revisamos de nuevo. ¡Que tengas un excelente día!', 'Gracias, igual', 1),
+            op('regular', 'Ok.', 'Bueno…', 0)
+          ], otro: ['Gracias'] }
+      ] },
+    { id: 'mp-mapa-calor', celula: 'MATCH AND PRICING', activo: true, llegada: 30, humor: 3, asunto: 'Conductor: no puedo ver el mapa de calor', consulta: { herramienta: 'admin', id: 'p:1904417' },
+      cliente: { nombre: 'Yeferson Mata', telefono: '+584149906612', notas: 'Conductor: ID 1904417' },
+      motivo: 'M&P : Mapa de calor',
+      pasos: [
+        { cliente: ['[Ridebot] Ten en cuenta: para desbloquear esta herramienta y ver el mapa de calor, debes completar 3 viajes primero.', '[Ridebot] ¿Lograste activar el mapa de calor en tu app?', 'No, todavía necesito ayuda', 'Mi ID es 1904417, soy nuevo y no me aparece el mapa'],
+          opciones: [
+            op('buena', '¡Hola, Yeferson! Bienvenido a Ridery. Déjame revisar tu cuenta para ver qué te falta.', 'Dale, gracias', 1),
+            op('regular', 'Hola. Ya el bot le explicó.', 'Pero no entendí…', -1),
+            op('mala', 'Debe actualizar la app.', 'Ya está actualizada', -1)
+          ], otro: ['Ok'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', 'Ya revisé: tu cuenta está aprobada y llevas 1 viaje completado. El mapa de calor se desbloquea cuando completas 3 viajes, así que te faltan 2. Apenas los hagas, te aparece solo.', 'Ah perfecto, entonces me faltan 2. Gracias', 2),
+            op('regular', 'Tiene que hacer más viajes.', '¿Cuántos?', -1),
+            op('mala', 'Le activo el mapa manualmente.', 'Ok… sigue sin salir', -2)
+          ], otro: ['¿Y cuántos me faltan?'] }
+      ] },
+    { id: 'mp-tasa-cancelacion', celula: 'MATCH AND PRICING', activo: true, llegada: 70, humor: 1, asunto: 'Conductor: quiere que le bajen la tasa de cancelación',
+      cliente: { nombre: 'Leonardo Ávila', telefono: '+584142280611', notas: 'Conductor: ID 455120' },
+      motivo: 'M&P : RIDER no baja tasa de cancelación',
+      pasos: [
+        { cliente: ['Buenas tardes, quería saber si pudieran revertir el aumento de mi tasa de cancelación', 'Y ya no es culpa mía, los usuarios no salen'],
+          opciones: [
+            op('buena', '¡Hola, Leonardo! Gracias por escribirnos. Entiendo tu molestia cuando el usuario no se presenta.', 'Sí, es que me afecta mucho', 1),
+            op('mala', 'Para qué cancela, entonces.', 'No soy yo, son los usuarios', -2),
+            op('regular', 'La tasa no se puede tocar.', '¿Ni siquiera lo vas a revisar?', -1)
+          ], otro: ['Ok'] },
+        { cliente: [],
+          opciones: [
+            op('buena', 'Lamentablemente, el sistema está automatizado para contabilizar todas las cancelaciones que se hagan, por eso no podemos revertirla. Sin embargo, si deseas puedes reportar a los usuarios que no se presentan, para que nosotros podamos tomar medidas en contra de ellos.', 'Ok, entiendo. La próxima vez los reporto', 1),
+            op('mala', 'Ya le bajé la tasa de cancelación.', '¡Gracias! … sigue igual en la app', -2),
+            op('regular', 'Trate de no cancelar más.', 'Pero si no es mi culpa…', -1)
+          ], otro: ['¿Y qué hago entonces?'] },
+        { cliente: [],
+          opciones: [
+            op('buena', 'Para reportarlos, escríbenos con el ID del viaje apenas pase y nosotros dejamos el reporte. Aquí estoy para cualquier cosa que necesites. ¡Que tengas buen día!', 'Gracias', 1),
+            op('regular', 'Ok, saludos.', 'Bueno…', 0)
+          ], otro: ['Gracias'] }
+      ] },
+    { id: 'mp-tarifa', celula: 'MATCH AND PRICING', activo: true, llegada: 100, humor: 2, asunto: 'Usuario: el mismo viaje me salió más caro', consulta: { herramienta: 'admin', id: '86164120' },
+      cliente: { nombre: 'Daniela Quintero', telefono: '+584141203367', notas: 'Usuario: ID 302915' },
+      motivo: 'M&P : Tarifa dinámica',
+      pasos: [
+        { cliente: ['Hola, siempre hago el mismo viaje y hoy me salió mucho más caro', 'El viaje fue el 86164120'],
+          opciones: [
+            op('buena', '¡Hola, Daniela! Gracias por escribirnos. Déjame revisar ese viaje para explicarte el monto.', 'Ok, espero', 1),
+            op('regular', 'Los precios cambian.', '¿Y por qué tanto?', -1),
+            op('mala', 'Ya le devuelvo la diferencia.', 'Ok, gracias', 0)
+          ], otro: ['Ok'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', 'Revisé tu viaje #86164120. La diferencia en el monto se debe a nuestras tarifas dinámicas: no se mantienen fijas y el precio se calcula automáticamente según la demanda en la zona y la hora. A esa hora había mucha demanda, por eso subió. El precio que aceptaste al pedir el viaje es el que se cobró.', 'Ah ok, no sabía que cambiaba por la hora. Gracias', 2),
+            op('mala', 'Fue un error del sistema, ya lo reporté.', '¿Entonces me van a devolver?', -2),
+            op('regular', 'Es la tarifa dinámica.', '¿Y eso qué es?', -1)
+          ], otro: ['¿Por qué subió?'] }
+      ] },
+    { id: 'mp-fx-cuenta', celula: 'MATCH AND PRICING', activo: true, llegada: 50, humor: 2, asunto: 'Conductor: me reportan la cuenta bloqueada', estados: ['abierto'], fueraDeAlcance: true, notaInterna: true, consulta: { herramienta: 'admin', id: 'p:418806' },
+      cliente: { nombre: 'Daniel Ochoa', telefono: '+584126654019', notas: 'Conductor: ID 418806' },
+      motivo: 'Otro : Fuera de alcance (transferir)',
+      pasos: [
+        { cliente: ['[Ridebot] Por favor indícame tu ID, ya se unirá un agente para apoyarte.', '418806 se me reporta la cuenta bloqueada y quiero saber por qué'],
+          opciones: [
+            op('buena', '¡Hola, Daniel! Gracias por escribir a Ridery. Dame un momento mientras reviso tu cuenta.', 'Ok', 1),
+            op('regular', '¿Me puede indicar su ID? Por favor', 'Ya se lo puse: 418806', -1),
+            op('mala', 'Si está bloqueado es por algo.', 'Qué respuesta tan fea', -2)
+          ], otro: ['Ok'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', TRANSFIERO, 'Ok, quedo atento. Gracias', 1),
+            op('mala', 'Ya le quité el bloqueo, intente de nuevo.', 'Sigue saliendo bloqueada…', -2),
+            op('regular', 'Está suspendido por la póliza, actualícela.', '¿Y dónde la actualizo? ¿Cuánto tarda?', -1)
+          ], otro: ['¿Y entonces?'] }
+      ] },
+    { id: 'mp-fx-poliza', celula: 'MATCH AND PRICING', activo: true, llegada: 130, humor: 3, asunto: 'Conductor: ¿cuánto tarda en activarse si renuevo la póliza?', estados: ['abierto'], fueraDeAlcance: true, notaInterna: true,
+      cliente: { nombre: 'Ramón Vielma', telefono: '+584145503318', notas: 'Conductor: ID 412870' },
+      motivo: 'Otro : Fuera de alcance (transferir)',
+      pasos: [
+        { cliente: ['Buenas', '¿Cuánto tiempo pasaría después de activar mi póliza? Ya que me encuentro suspendido por vencimiento'],
+          opciones: [
+            op('buena', '¡Hola, Ramón! Gracias por escribirnos. ' + TRANSFIERO, 'Ok, gracias. Quedo atento', 1),
+            op('mala', 'Eso tarda 24 horas.', 'Ok… ¿seguro? Ya van dos días', -1),
+            op('regular', 'No sé, pregunte en la oficina.', '¿Y para qué les escribo entonces?', -2)
+          ], otro: ['Ok'] }
+      ] }
+  );
+  /* ---------- Supply: pólizas RCV, aspirantes y registro (de las grabaciones del equipo, con datos inventados) ----------
+     Saludo de Supply: se presenta, pregunta cómo está y desde qué ciudad escribe. Pide el ID de conductor (está en el menú de la
+     app, donde sale la foto de perfil). Revisa en el Admin (Service Providers → vehículo y placa) y en Oficina · RCV la póliza. */
+  const PAGO_RCV = 'Para pagar la póliza de tu vehículo debes hacerlo directamente en la página web de Seguros Venezuela: https://mipolizaonline.segurosvenezuela.com/payments. La validación del pago no se hace por este medio: la gestionas con el seguro (por su chat de soporte en la página). Después de su aval, nos escribes y corroboramos el estatus.';
+  SIM_CASOS_DEFAULT.push(
+    { id: 'sp-rcv-pagar', celula: 'SUPPLY', activo: true, llegada: 0, humor: 2, asunto: 'Conductor: no he podido pagar el RCV', consulta: { herramienta: 'admin', id: 'rcv:AB431KM' },
+      cliente: { nombre: 'Marbelis Yánez', telefono: '+584145520184', notas: 'Conductora: ID 433071' },
+      motivo: 'SUPPLY : RIDER no sabe pagar la póliza',
+      pasos: [
+        { cliente: ['Buenas, he intentado pagar el RCV pero no he podido', 'Mi ID es 433071, estoy en Coro'],
+          opciones: [
+            op('buena', '¡Hola, Marbelis! Gracias por escribirnos. Ya tengo tu ID; dame un momento para revisar la póliza de tu moto.', 'Ok, gracias', 1),
+            op('regular', '¿Me compartes tu ID, porfa?', 'Ya te lo puse arriba: 433071', -1),
+            op('mala', 'Eso lo tiene que ver con el seguro.', '¿Y ustedes no me pueden ayudar?', -2)
+          ], otro: ['Ok'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', 'Revisé tu póliza: está activa y tienes 2 cuotas pendientes que aún estás a tiempo de pagar. ' + PAGO_RCV, 'Ah ok, ya entro a la página y pago', 1),
+            op('regular', 'Tienes deuda en la póliza, págala.', '¿Y dónde la pago?', -1),
+            op('mala', 'Mándame el capture del pago y yo te lo valido.', 'Ok… ¿y cuánto es?', -2)
+          ], otro: ['¿Cómo la pago?'] },
+        { cliente: [],
+          opciones: [
+            op('buena', 'Ojo: si la deuda pasa de 3 meses, la cuenta se inhabilita y tendrías que adquirir una póliza nueva. Quedo atenta a cualquier otra consulta. Si puedes, califica mi atención al cerrar el chat. ¡Feliz tarde!', 'Gracias, ya la pago hoy', 1),
+            op('regular', 'Ok, saludos.', 'Bueno', 0)
+          ], otro: ['Gracias'] }
+      ] },
+    { id: 'sp-poliza-anulada', celula: 'SUPPLY', activo: true, llegada: 40, humor: 1, asunto: 'Conductor: estoy inhabilitado por la póliza', consulta: { herramienta: 'admin', id: 'rcv:AE902LT' },
+      cliente: { nombre: 'Wuilliams Rangel', telefono: '+584243318807', notas: 'Conductor: ID 426615' },
+      motivo: 'SUPPLY : RIDER VEHÍCULO INHABILITADO POR PÓLIZA',
+      pasos: [
+        { cliente: ['[Ridebot] Tu app no está bloqueada: realiza el pago de tu póliza y podrás continuar haciendo viajes. ¿Fue útil el artículo?', 'No, todavía necesito ayuda', 'No puedo realizar el pago de mi póliza de seguro y estoy inhabilitado', 'Estoy en Maracay'],
+          opciones: [
+            op('buena', '¡Hola, Rider! Gracias por escribirnos desde Maracay. ¿Me compartes tu ID de conductor? Lo encuentras en el menú de la app, donde aparece tu foto de perfil.', '426615', 1),
+            op('regular', 'Un momentito', 'Ok…', 0),
+            op('mala', 'Pague la póliza y ya.', 'Te estoy diciendo que no puedo pagarla', -2)
+          ], otro: ['426615'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', 'Revisé tu vehículo AE902LT: Seguros Venezuela anuló tu póliza automáticamente porque la deuda pasó de 3 meses, por eso ya no se puede pagar y el sistema inhabilitó el vehículo. Para volver a trabajar debes adquirir una póliza RCV nueva con el plan Ultra; cuando la tengas, nos escribes y verificamos el estatus para habilitarte.', 'Ah, ya entiendo. ¿Y el plan Ultra dónde lo saco?', 1),
+            op('mala', 'Ya te habilité el vehículo, intenta de nuevo.', 'Sigue saliendo inhabilitado…', -2),
+            op('regular', 'Paga las cuotas atrasadas en la página del seguro.', 'Ya lo intenté y no me deja', -1)
+          ], otro: ['¿Y qué hago?'] },
+        { cliente: [],
+          opciones: [
+            op('buena', 'En la misma página de Seguros Venezuela, en su chat de soporte, te indican cómo adquirir el plan Ultra. Apenas tengas la póliza nueva, escríbenos por aquí con tu ID y lo revisamos. Quedo atenta a cualquier otra consulta.', 'Perfecto, gracias', 1),
+            op('regular', 'Pregunta en el seguro.', 'Bueno…', 0)
+          ], otro: ['Gracias'] }
+      ] },
+    { id: 'sp-asp-oficina', celula: 'SUPPLY', activo: true, llegada: 70, humor: 3, asunto: 'Aspirante: ¿dónde queda la oficina?',
+      cliente: { nombre: 'Rubén Arteaga', telefono: '+584122213705', notas: 'Aspirante' },
+      motivo: 'SUPPLY : ASPIRANTE Consulta',
+      pasos: [
+        { cliente: ['[Ridebot] ¿Cuál es la ciudad donde te encuentras?', 'Caracas', 'Hola, ¿dónde queda la oficina para la inspección?'],
+          opciones: [
+            op('buena', '¡Hola, Rubén! Gracias por escribirnos. En Caracas la oficina está en Los Chaguaramos, Av. Las Ciencias con Calle Codazzi, Quinta San Enrique. Horario de atención: lunes a viernes de 8:30 a. m. a 4:30 p. m. Te dejo la ubicación en el mapa y todas las oficinas aquí: https://linktr.ee/OficinasAtencionalConductor', 'Perfecto, voy mañana', 2),
+            op('regular', 'En Los Chaguaramos.', '¿Dónde exactamente? ¿Y a qué hora?', -1),
+            op('mala', 'Búscala en Google.', 'Pensé que ustedes me iban a ayudar…', -2)
+          ], otro: ['¿Y el horario?'] },
+        { cliente: [],
+          opciones: [
+            op('buena', '¡Con gusto! Lleva tus documentos y el vehículo. Quedo atenta a cualquier otra consulta.', 'Gracias', 1),
+            op('regular', 'Ok.', 'Ok', 0)
+          ], otro: ['Gracias'] }
+      ] },
+    { id: 'sp-asp-registro', celula: 'SUPPLY', activo: true, llegada: 100, humor: 2, asunto: 'Aspirante: me faltó un documento y cambié de moto', estados: ['pendiente', 'abierto'], consulta: { herramienta: 'admin', id: 'p:1873402' },
+      cliente: { nombre: 'Nelson Paredes', telefono: '+584163345870', notas: 'Aspirante' },
+      motivo: 'SUPPLY : ASP no sabe cómo completar su registro',
+      pasos: [
+        { cliente: ['Lo que pasa es que ya me había registrado pero me faltó un documento, y la moto que agregué ya no la tengo, ahorita tengo otra. ¿Cómo hago para eliminar la que había puesto?'],
+          opciones: [
+            op('buena', '¡Hola, Nelson! Te ayudo. ¿Me compartes tu ID de conductor? Lo encuentras en el menú de la app, donde aparece tu foto de perfil.', 'Ya te paso mis datos', 1),
+            op('regular', 'Regístrate de nuevo con la moto nueva.', '¿Otra vez todo? Ya tengo cuenta. Te paso mis datos para que lo veas', -1),
+            op('mala', 'Eso no se puede cambiar.', '¿Entonces qué hago? Te paso mis datos', -2)
+          ], otro: ['Te paso mis datos'] },
+        { id: 'clave', cliente: ['04163345870 contraseña es Moto2026*'],
+          opciones: [
+            op('buena', 'Por tu seguridad, nunca compartas tu contraseña por este chat ni con nadie, ni siquiera con nosotros: te recomiendo cambiarla. Solo necesito tu ID de conductor, que sale en el menú de la app donde está tu foto de perfil.', ['Uy, ok. Mi ID es 1873402'], 1),
+            op('mala', 'Listo, ya entré a tu cuenta con esos datos.', '¿Entraste a mi cuenta? Ok…', -2),
+            op('regular', 'Necesito es el ID, no el teléfono.', '1873402', 0)
+          ], otro: ['1873402'] },
+        { verificar: true, cliente: [],
+          opciones: [
+            op('buena', 'Revisé tu registro: está en «Documentos pendientes». Ya preparé el reporte para que el equipo actualice tu vehículo; su número es el de este ticket. Debemos esperar a que tu caso sea revisado: cuando nos escribas, menciona ese número para darte información. Mientras tanto, carga desde la app el documento que te falta.', 'Ok, gracias. Cargo el documento hoy', 1),
+            op('mala', 'Ya te cambié la moto.', 'Gracias… sigue saliendo la vieja', -2),
+            op('regular', 'Espera a que te contacten.', '¿Y cuándo?', -1)
+          ], otro: ['¿Y entonces?'] }
+      ] },
+    { id: 'sp-fx-tasa', celula: 'SUPPLY', activo: true, llegada: 130, humor: 2, asunto: 'Conductor: me subió la tasa de cancelación', estados: ['abierto'], fueraDeAlcance: true, notaInterna: true,
+      cliente: { nombre: 'Johan Medina', telefono: '+584248871530', notas: 'Conductor: ID 427305' },
+      motivo: 'Otro : Fuera de alcance (transferir)',
+      pasos: [
+        { cliente: ['Buenas, mi ID es 427305', 'Me subió la tasa de cancelación y no fue culpa mía, el usuario no salió'],
+          opciones: [
+            op('buena', '¡Hola, Johan! Gracias por escribirnos. Para brindarte la mejor ayuda posible, tu caso debe revisarlo nuestro equipo especializado. En este momento voy a transferir tu consulta al área correspondiente. ¡Un momento, por favor!', 'Ok, quedo atento', 1),
+            op('mala', 'Ya te bajé la tasa.', '¡Gracias! … sigue igual', -2),
+            op('regular', 'La tasa no se puede cambiar.', '¿Ni siquiera la van a revisar?', -1)
+          ], otro: ['Ok'] }
+      ] }
+  );
+  SIM_MOTIVOS_DEFAULT.push('SUPPLY : RIDER no sabe pagar la póliza', 'SUPPLY : RIDER VEHÍCULO INHABILITADO POR PÓLIZA', 'SUPPLY : RIDER Póliza vencida', 'SUPPLY : RIDER suspendido', 'SUPPLY : ASPIRANTE Consulta', 'SUPPLY : ASP no sabe cómo completar su registro');
+  SIM_NIVELES_DEFAULT.push(
+    { id: 'sp-basico', ruta: 'SUPPLY', nombre: 'Básico', descripcion: 'Un ticket a la vez: pólizas RCV y aspirantes. Busca el vehículo en Service Providers y la póliza en Oficina · RCV por la placa.', minutos: 15, maxAbiertos: 1, intervalo: 8, abandono: 240, herramientas: ['admin'], estados: true,
+      casos: ['sp-rcv-pagar', 'sp-asp-oficina', 'sp-poliza-anulada'] },
+    { id: 'sp-registro', ruta: 'SUPPLY', nombre: 'Registro y transferencias', descripcion: 'Aspirantes con el registro a medias (cuidado con los datos que te mandan) y casos que no son de Supply: nota interna y Abierto.', minutos: 15, maxAbiertos: 2, intervalo: 10, abandono: 180, herramientas: ['admin'], estados: true,
+      casos: ['sp-asp-registro', 'cel-suspendido', 'sp-fx-tasa'] },
+    { id: 'sp-turno', ruta: 'SUPPLY', nombre: 'Turno Supply', descripcion: 'Todo junto, como un turno real.', minutos: 25, maxAbiertos: 0, intervalo: 0, abandono: 120, herramientas: ['admin'], estados: true,
+      casos: ['sp-rcv-pagar', 'sp-poliza-anulada', 'sp-asp-oficina', 'sp-asp-registro', 'cel-suspendido', 'sp-fx-tasa'] }
+  );
+  SIM_RUTAS.SUPPLY = 'Supply · Zendesk + Admin + Oficina RCV';
+  SIM_MOTIVOS_DEFAULT.push('M&P : Rider reporta que no recibe viajes', 'M&P : Mapa de calor', 'M&P : RIDER no baja tasa de cancelación', 'M&P : Tarifa dinámica');
+  SIM_NIVELES_DEFAULT.push(
+    { id: 'mp-basico', ruta: 'MP', nombre: 'Básico', descripcion: 'Un ticket a la vez, como llegan a M&P: el bot ya pidió el ID. Revisa en el Admin, responde y elige el Motivo de Contacto | M&P.', minutos: 15, maxAbiertos: 1, intervalo: 8, abandono: 240, herramientas: ['admin'], estados: true,
+      casos: ['mp-mapa-calor', 'mp-no-recibe', 'mp-tasa-cancelacion'] },
+    { id: 'mp-transferir', ruta: 'MP', nombre: 'Lo que no es de M&P', descripcion: 'Casos de otros equipos: avisas que transfieres, dejas una nota interna con lo que pidió el cliente y lo envías como Abierto.', minutos: 15, maxAbiertos: 2, intervalo: 10, abandono: 180, herramientas: ['admin'], estados: true,
+      casos: ['mp-fx-cuenta', 'mp-tarifa', 'mp-fx-poliza'] },
+    { id: 'mp-turno', ruta: 'MP', nombre: 'Turno M&P', descripcion: 'Todo junto, como un turno real: varios tickets a la vez, de M&P y de otros equipos.', minutos: 25, maxAbiertos: 0, intervalo: 0, abandono: 120, herramientas: ['admin'], estados: true,
+      casos: ['mp-no-recibe', 'mp-mapa-calor', 'mp-fx-cuenta', 'mp-tasa-cancelacion', 'mp-tarifa', 'mp-fx-poliza'] }
+  );
+  SIM_RUTAS.MP = 'Match and Pricing · Zendesk + Admin';
   /* Grupos de herramientas: Zupper y Ridery son empresas distintas y sus rutas no dependen una de otra.
      Dentro de cada grupo, las etapas suman herramientas a medida que avanza la ruta. */
   const SIM_GRUPOS = [
     { id: 'ZUPPER', nombre: 'Herramientas Zupper', descripcion: 'Pedidos de Zupper: Zendesk y Panel Zupper.', rutas: ['ORDERS'] },
-    { id: 'RIDERY', nombre: 'Herramientas Ridery', descripcion: 'Viajes, usuarios y conductores de Ridery: Zendesk y el Admin. Cada etapa suma herramientas.', rutas: ['VIAJES', 'CELULAS'] }
+    { id: 'RIDERY', nombre: 'Herramientas Ridery', descripcion: 'Viajes, usuarios y conductores de Ridery: Zendesk y el Admin. Cada etapa suma herramientas.', rutas: ['VIAJES', 'CELULAS', 'MP', 'SUPPLY'] }
   ];
   const SIM_ETAPAS = {
     ORDERS: { titulo: 'Orders', herramientas: ['Zendesk', 'Panel Zupper'] },
     VIAJES: { titulo: 'Etapa 1 · Viajes', herramientas: ['Zendesk', 'Admin: Trips'] },
-    CELULAS: { titulo: 'Etapa 2 · Células', herramientas: ['Zendesk', 'Admin: Trips', 'Users', 'Service Providers', 'Reviews', 'Trip Payment', 'Store y más'] }
+    CELULAS: { titulo: 'Etapa 2 · Células', herramientas: ['Zendesk', 'Admin: Trips', 'Users', 'Service Providers', 'Reviews', 'Trip Payment', 'Store y más'] },
+    MP: { titulo: 'Match and Pricing', herramientas: ['Zendesk', 'Nota interna', 'Admin: Trips', 'Service Providers'] },
+    SUPPLY: { titulo: 'Supply', herramientas: ['Zendesk', 'Nota interna', 'Service Providers', 'Oficina · RCV'] }
   };
   const grupoDeRuta = ruta => (SIM_GRUPOS.find(g => g.rutas.includes(ruta)) || { id: 'OTRAS' }).id;
   const CANCELACIONES_ADMIN = ['Viaje no realizado', 'Prueba', 'No requiere el servicio', 'Modificación de reserva', 'Mover al Completed', 'Validación de cash (SOPORTE)', 'Conductor escribió para solicitar cancelar el viaje (Accepted)',
@@ -791,6 +1096,9 @@
   const TIPOS_WALLET = ['Vencimiento de referidos', 'Reembolso de viaje', 'Compensación por mala experiencia', 'Ajuste de saldo', 'Promoción', 'Error de cobro'];
   // Viajes de los casos de células (min = minuto del panel; negativo = antes de empezar)
   SIM_VIAJES_DEFAULT.push(
+    vj({ id: '86164120', userId: '302915', user: 'Daniela Quintero', email: 'daniquintero@gmail.com', tel: '+58 4141203367', providerId: '455120', provider: 'Leonardo José Ávila',
+      servicio: 'Carro', tarifa: 'Carro / 0.45 per KM / 0.12 per minute.', ciudad: 'Caracas, Distrito Capital', pickup: 'Av. Francisco de Miranda, Chacao', destino: 'C.C. Sambil, Chacao', min: -40, estimado: 6.8, monto: 6.8, km: 4.1, realTime: 14, surge: 1.6,
+      pago: 'Pay By Wallet', pagoEstado: 'Paid', eventos: [{ min: -40, st: 'Accepted' }, { min: -36, st: 'Started' }, { min: -22, st: 'Completed' }] }),
     vj({ id: '86162544', userId: '1950733', user: 'Gabriela Salcedo Mora', email: 'gabysalcedo@gmail.com', tel: '+58 4126650148', providerId: '412870', provider: 'Ramón Antonio Vielma',
       servicio: 'Económico', tarifa: 'Económico / 0.35 per KM / 0.16 per minute.', ciudad: 'Barquisimeto, Lara', pickup: 'Av. Los Leones, Barquisimeto', destino: 'C.C. Las Trinitarias',
       providerAddr: 'Av. Lara, Barquisimeto', min: -70, estimado: 3.20, monto: 3.20, km: 0.00, realTime: 1.1, surge: 1, pago: 'Pay By Wallet', pagoEstado: 'Paid',
@@ -864,7 +1172,23 @@
       // Trampa: mismo número que la usuaria 302915 pero es otra persona (conductor)
       p('302915', 'Yorman Daniel Quiñones', { tel: '+584268830142', email: 'yormanq@gmail.com', req: 77, comp: 70, canc: 7, acc: 75, rating: 4.7, ciudad: 'Caracas', ciudadReg: 'Caracas', servicios: 'Moto', wallet: 0.5, ubic: 'Petare, Caracas',
         vehiculos: [{ marca: 'Suzuki', placa: 'AE77Q1M', modelo: 'GN 125', color: 'Negro', anio: 2019, tipo: 'Moto' }] }),
-      p('1873402', 'Nelson Paredes', { tel: '+584163345870', email: 'nparedes@gmail.com', estado: 'Unapproved', motivoEstado: 'Documentos pendientes', ciudad: 'Mérida', ciudadReg: 'Mérida', registro: '2026-11-12T10:00:00', aprobado: '' })
+      p('1873402', 'Nelson Paredes', { tel: '+584163345870', email: 'nparedes@gmail.com', estado: 'Unapproved', motivoEstado: 'Documentos pendientes', ciudad: 'Mérida', ciudadReg: 'Mérida', registro: '2026-11-12T10:00:00', aprobado: '' }),
+      // Match and Pricing (datos inventados)
+      p('427305', 'Johan Alberto Medina', { tel: '+584248871530', email: 'johanmedina@gmail.com', req: 702, comp: 655, canc: 31, acc: 690, rating: 4.82, ciudad: 'Barcelona', ciudadReg: 'Barcelona', servicios: 'Moto,Envíos Moto', wallet: 4.2, online: true, ubic: 'Av. Intercomunal, Lechería',
+        vehiculos: [{ marca: 'Bera', placa: 'AG2P41K', modelo: 'Cobra 200', color: 'Azul', anio: 2023, tipo: 'Moto' }] }),
+      p('1904417', 'Yeferson David Mata', { tel: '+584149906612', email: 'yefersonmata@gmail.com', req: 2, comp: 1, canc: 1, acc: 2, rating: 5, ciudad: 'Maturín', ciudadReg: 'Maturín', servicios: 'Moto', online: true, ubic: 'Av. Bicentenario, Maturín',
+        registro: '2026-11-28T09:30:00', aprobado: '2026-11-30T14:10:00', categoria: 'Nuevo', vehiculos: [{ marca: 'Haojue', placa: 'AH90K2M', modelo: 'DK 150', color: 'Rojo', anio: 2024, tipo: 'Moto' }] }),
+      // Supply (datos inventados)
+      p('433071', 'Marbelis Coromoto Yánez', { tel: '+584145520184', email: 'marbelisyanez@gmail.com', req: 812, comp: 770, canc: 22, acc: 801, rating: 4.9, ciudad: 'Coro', ciudadReg: 'Coro', servicios: 'Moto,Envíos Moto', wallet: 2.3, online: true, ubic: 'Av. Manaure, Coro',
+        vehiculos: [{ marca: 'Bera', placa: 'AB431KM', modelo: 'BR 150', color: 'Negro', anio: 2022, tipo: 'Moto' }] }),
+      p('426615', 'Wuilliams José Rangel', { tel: '+584243318807', email: 'wrangel@gmail.com', req: 1290, comp: 1201, canc: 40, acc: 1270, rating: 4.84, ciudad: 'Maracay', ciudadReg: 'Maracay', servicios: 'Moto', wallet: 0.8,
+        estado: 'Suspended', motivoEstado: 'Vehículo inhabilitado por póliza RCV', ubic: 'La Morita, Maracay',
+        vehiculos: [{ marca: 'Suzuki', placa: 'AE902LT', modelo: 'EN 125', color: 'Azul', anio: 2020, tipo: 'Moto' }],
+        records: [{ id: '5319502', admin: 'System updated', fecha: hoy, motivo: 'Vehículo AE902LT inhabilitado: póliza RCV anulada por falta de pago', tipo: 'Suspended' }] }),
+      p('418806', 'Daniel Enrique Ochoa', { tel: '+584126654019', email: 'danielochoa@gmail.com', req: 1850, comp: 1766, canc: 48, acc: 1820, rating: 4.9, ciudad: 'Valencia', ciudadReg: 'Valencia', servicios: 'Carro,Económico', wallet: 15.7,
+        estado: 'Suspended', motivoEstado: 'Póliza de seguro vencida', ubic: 'San Diego, Valencia',
+        vehiculos: [{ marca: 'Chevrolet', placa: 'AC771KD', modelo: 'Spark', color: 'Blanco', anio: 2011, tipo: 'Carro' }],
+        records: [{ id: '5319411', admin: 'System updated', fecha: hoy, motivo: 'Documento vencido: póliza de seguro', tipo: 'Suspended' }] })
     ];
     // Relleno para que las listas se vean llenas (nombres inventados)
     const nombresU = ['Andrea Liscano', 'José Gregorio Uzcátegui', 'Paola Rivero', 'Miguel Ángel Tovar', 'Rosángela Peña', 'Kevin Marcano', 'Luisana Villegas', 'Fernando Chirinos', 'Yelitza Bracho', 'Orlando Mujica', 'Verónica Alfonzo', 'Simón Arteaga'];
@@ -888,7 +1212,24 @@
     const stock = ['SUDADERA VERDE MANGA LARGA CON CAPUCHA', 'SUDADERA VERDE MANGA LARGA BOX - NUEVO', 'CASCO INTEGRAL RIDERY', 'CHAQUETA IMPERMEABLE RIDERY', 'BOLSO DE ENVÍOS 45L'];
     const servicios = [['Moto', 0.21, 0.17, 0.80], ['Moto Baratica', 0.18, 0.10, 0.60], ['Económico', 0.35, 0.16, 1.20], ['Baratica', 0.25, 0.12, 0.90], ['Carro', 0.40, 0.16, 1.40], ['Ridery Premium', 0.60, 0.20, 2.50], ['Camioneta', 0.55, 0.18, 2.00], ['Envíos Moto', 0.22, 0.10, 1.00]];
     const promos = [['BIENVENIDO', '20%', 'Primer viaje', 'Active', '2026-12-31'], ['RIDERYMOTO', '$0.50', 'Moto y Moto Baratica', 'Active', '2026-11-30'], ['NAVIDAD26', '15%', 'Todas las flotas', 'Inactive', '2026-12-24'], ['CORPORATIVO', '10%', 'Cuentas corporativas', 'Active', '2027-01-31']];
-    return { usuarios, conductores, reviews, liquidaciones, almacenes, stock, servicios, promos, cancelaciones: CANCELACIONES_ADMIN, tiposWallet: TIPOS_WALLET,
+    // Oficina · RCV: pólizas de responsabilidad civil de los vehículos (inventadas)
+    // Cuotas: «Cobrado» o «Pendiente por cobrar» (las pendientes con fecha pasada son deuda)
+    const cuotas = (desde, n, monto, cobradas) => Array.from({ length: n }, (_, k) => { const [a, m, d] = desde.split('-').map(Number); const t = new Date(Date.UTC(a, m - 1 + k, Math.min(d, 28)));
+      return { n: k + 1, recibo: '1-' + (15797079 + k), fecha: t.toISOString().slice(0, 10).split('-').reverse().join('/'), monto, estado: k < cobradas ? 'Cobrado' : 'Pendiente por cobrar' }; });
+    const rcv = [
+      { placa: 'AB431KM', providerId: '433071', provider: 'Marbelis Coromoto Yánez', aseguradora: 'Seguros Venezuela', tomador: 'Marbelis Yánez', poliza: '1-94-112546-0', desde: '30/09/2026', hasta: '30/09/2027', frecuencia: 'Mensual',
+        estadoVehiculo: 'Aprobado', estadoPoliza: 'Activa', cuotas: cuotas('2026-09-30', 12, 6.14, 1, 2) },
+      { placa: 'AE902LT', providerId: '426615', provider: 'Wuilliams José Rangel', aseguradora: 'Seguros Venezuela', tomador: 'Wuilliams Rangel', poliza: '1-94-95832-0', desde: '14/05/2026', hasta: '15/11/2026', frecuencia: 'Trimestral',
+        estadoVehiculo: 'Inhabilitado', estadoPoliza: 'Anulada', cuotas: cuotas('2026-05-14', 2, 18.42, 0, 2) },
+      { placa: 'AF4K21P', providerId: '448203', provider: 'Wilmer José Peraza Linárez', aseguradora: 'Seguros Venezuela', tomador: 'Wilmer Peraza', poliza: '1-94-102912-0', desde: '16/07/2026', hasta: '16/07/2027', frecuencia: 'Mensual',
+        estadoVehiculo: 'Aprobado', estadoPoliza: 'Activa', cuotas: cuotas('2026-07-16', 12, 6.14, 5, 0) },
+      { placa: 'AC771KD', providerId: '418806', provider: 'Daniel Enrique Ochoa', aseguradora: 'Seguros Venezuela', tomador: 'Daniel Ochoa', poliza: '1-94-88120-0', desde: '02/02/2026', hasta: '02/08/2026', frecuencia: 'Trimestral',
+        estadoVehiculo: 'Inhabilitado', estadoPoliza: 'Vencida', cuotas: cuotas('2026-02-02', 2, 18.42, 2, 0) },
+      { placa: 'AH90K2M', providerId: '1904417', provider: 'Yeferson David Mata', aseguradora: 'Seguros Venezuela', tomador: 'Yeferson Mata', poliza: '', desde: '', hasta: '', frecuencia: '', estadoVehiculo: 'Por aprobar', estadoPoliza: '', cuotas: [] },
+      { placa: 'AD330PL', providerId: '412870', provider: 'Ramón Antonio Vielma', aseguradora: 'Seguros Venezuela', tomador: 'Ramón Vielma', poliza: '1-94-90217-0', desde: '01/06/2026', hasta: '01/06/2027', frecuencia: 'Mensual',
+        estadoVehiculo: 'Aprobado', estadoPoliza: 'Activa', cuotas: cuotas('2026-06-01', 12, 9.8, 6, 0) }
+    ];
+    return { rcv, usuarios, conductores, reviews, liquidaciones, almacenes, stock, servicios, promos, cancelaciones: CANCELACIONES_ADMIN, tiposWallet: TIPOS_WALLET,
       reglas: [
         { accion: 'agregar-wallet', objetivo: 'u:302915', v: 'buena', tipo: 'Vencimiento de referidos', monto: 5, nota: 'Abonó los KM vencidos con el tipo correcto.' },
         { accion: 'rechazar-cuenta', objetivo: 'p:215664', v: 'buena', nota: 'Rechazó la cuenta para que la conductora la cargue de nuevo.' },
@@ -1350,7 +1691,7 @@
     s.viajes = (s.viajes && s.viajes.length) ? s.viajes : SIM_VIAJES_DEFAULT;
     // Configuraciones guardadas antes de las rutas VIAJES y CÉLULAS: se agregan sus niveles, casos y viajes de ejemplo
     s.niveles = s.niveles.map(n => Object.assign({ ruta: 'ORDERS' }, n));
-    for (const ruta of ['VIAJES', 'CELULAS']) {
+    for (const ruta of ['VIAJES', 'CELULAS', 'MP', 'SUPPLY']) {
       if (s.niveles.some(n => n.ruta === ruta)) continue;
       const nuevos = SIM_NIVELES_DEFAULT.filter(n => n.ruta === ruta);
       s.niveles = s.niveles.concat(nuevos);
@@ -1360,6 +1701,12 @@
       SIM_VIAJES_DEFAULT.filter(v => !s.viajes.some(x => x.id === v.id)).forEach(v => s.viajes.push(v));
     }
     s.admin = Object.assign({}, SIM_ADMIN_DEFAULT, s.admin || {});
+    // Configuraciones guardadas antes de M&P: se suman los usuarios y conductores de ejemplo que falten
+    for (const k of ['usuarios', 'conductores']) {
+      if (!Array.isArray(s.admin[k]) || s.admin[k] === SIM_ADMIN_DEFAULT[k]) continue;
+      const ya = new Set(s.admin[k].map(x => x.id));
+      s.admin[k] = s.admin[k].concat(SIM_ADMIN_DEFAULT[k].filter(x => !ya.has(x.id)));
+    }
     s.niveles = s.niveles.map(n => n.ruta === 'VIAJES' && !n.adminModulos ? Object.assign({ adminModulos: ['trips'] }, n) : n);
     // Configuraciones guardadas antes de los intentos ilimitados: se pasan a ilimitados (0) con nota de aprobación 80 %
     if (!cfg.simulador || cfg.simulador.aprobacion == null) { s.intentos = 0; s.aprobacion = 80; }
@@ -1367,7 +1714,7 @@
     return s;
   }
   // Regla de CX: no se envía un ticket (a ningún estatus) si la última palabra es del cliente
-  const ultimoEsCliente = c => { const m = (c.chat || []).filter(x => x.de !== 'sistema'); return !!m.length && m[m.length - 1].de === 'cliente'; };
+  const ultimoEsCliente = c => { const m = (c.chat || []).filter(x => x.de !== 'sistema' && x.de !== 'nota'); return !!m.length && m[m.length - 1].de === 'cliente'; };   // la nota interna no es una respuesta al cliente
   const AVISO_ULTIMO = 'El último mensaje es del cliente. Respóndele antes de enviar el ticket: nunca se envía un ticket con la última palabra del cliente.';
   const humorTxt = h => SIM_HUMOR[Math.max(0, Math.min(4, h))];
   const segDesde = iso => (Date.now() - Date.parse(iso)) / 1000;
@@ -1454,6 +1801,8 @@
       }
       if (c.motivoOk) tp += 2;
       if (ses.conEstados && c.estadoOk) tp += 2;
+      const dc = (s.casos || []).find(x => x.id === c.id);
+      if (dc && dc.notaInterna) { tmax += 2; if (c.notaOk) tp += 2; }
       if (c.consulta) { tmax += 2; if (c.verifico) tp += 2; }
       if (c.cerrado) resueltos++;
       if (c.primera != null) prim.push(c.primera);
@@ -1657,6 +2006,21 @@
       await store.put('aspirantes', asp);
       return { mensajes: nuevos, fin: !!(o && o.fin), ultimoCliente: c.ultimoCliente, esperaCliente: c.esperaCliente, humor: humorTxt(c.humor), nivel: c.humor, listo: !sig, cierre: !sig && ultimoEsCliente(c), opciones: sig ? barajar(sig.opciones.map((o, k) => ({ i: k, t: o.t }))) : [] };
     },
+    // Nota interna: la ve solo el equipo (no el cliente). Antes de transferir se deja lo que pidió el cliente.
+    async simNota({ store, user, body }) {
+      const { s, asp, sim, ses } = await sesionSim(store, user, body);
+      const c = ses.casos.find(x => x.id === body.ticket);
+      if (!c) throw err(404, 'Ticket no encontrado.');
+      if (c.cerrado) throw err(409, 'Este ticket ya no está en tu bandeja.');
+      if (!llego(ses, c)) throw err(409, 'Este ticket todavía no ha llegado.');
+      const t = limpiar(body.texto, 1000);
+      if (t.length < 5) throw err(400, 'Escribe la nota interna.');
+      c.notas = (c.notas || []).concat({ t, f: ahora() });
+      c.chat.push({ de: 'nota', t });
+      asp.simulador = sim;
+      await store.put('aspirantes', asp);
+      return { ok: true };
+    },
     // «Enviar como…»: guarda motivo y estatus. Abierto deja el ticket en la bandeja; los demás lo sacan.
     async simResolver({ store, user, body }) {
       const { s, asp, sim, ses } = await sesionSim(store, user, body);
@@ -1672,6 +2036,7 @@
       if (!c.abandonado && ultimoEsCliente(c)) throw err(409, AVISO_ULTIMO);
       c.motivo = motivo; c.motivoOk = motivo === d.motivo;
       c.estadoTicket = estado; c.estadoOk = (d.estados && d.estados.length ? d.estados : ['resuelto']).includes(estado);
+      if (d.notaInterna) c.notaOk = (c.notas || []).some(n => n.t.length >= 10);
       if (estado !== 'abierto') { c.cerrado = true; c.cerradoF = ahora(); } else c.aparcado = true;
       liberarTickets(ses);
       asp.simulador = sim;
@@ -1805,9 +2170,10 @@
           // Qué revisar (sin revelar puntos): lo que el aspirante puede mejorar en ese ticket
           revisar: [c.abandonado ? 'El cliente abandonó: tardaste demasiado en responder.' : '', !c.abandonado && !c.respuestas.length ? 'No atendiste este ticket.' : '',
             c.consulta && c.verifico === false ? 'Respondiste sin revisar ' + (d.consulta && d.consulta.herramienta === 'zupper' ? 'la orden en el Panel Zupper' : 'en el Admin') + ' primero.' : '',
-            c.cerrado && !c.motivoOk ? 'El motivo de contacto no era el correcto.' : '', ses.conEstados && c.cerrado && !c.estadoOk ? 'El estatus con que enviaste el ticket no era el indicado.' : '',
+            c.cerrado && !c.motivoOk ? 'El motivo de contacto no era el correcto.' : '',
+            d.notaInterna && (c.cerrado || c.aparcado) && !c.notaOk ? 'Antes de transferir, deja una nota interna con lo que pidió el cliente, para que el otro equipo no le vuelva a preguntar.' : '', ses.conEstados && c.cerrado && !c.estadoOk ? 'El estatus con que enviaste el ticket no era el indicado.' : '',
             !c.abandonado && c.respuestas.length && csatDe(c) === 'Mal' ? 'El cliente quedó ' + humorTxt(c.humor).toLowerCase() + ': revisa el tono y la solución.' : '',
-            c.respuestas.length && !c.cerrado && !c.abandonado ? 'No enviaste el ticket con motivo y estatus.' : ''].filter(Boolean) }; }) };
+            c.respuestas.length && !c.cerrado && !c.abandonado && !c.motivo ? 'No enviaste el ticket con motivo y estatus.' : ''].filter(Boolean) }; }) };
     }
   };
 
@@ -1911,7 +2277,7 @@
           if (!motivos.includes(c.motivo)) throw err(400, 'Caso ' + c.id + ': su motivo no está en la lista de motivos.');
           const estados = [].concat(c.estados || ['resuelto']).filter(e => SIM_ESTADOS_TICKET[e]);
           return { id: limpiar(c.id, 60), celula: limpiar(c.celula, 40), activo: c.activo !== false, llegada: n(c.llegada, 0, 3600, 0), humor: n(c.humor, 0, 4, 3), asunto: limpiar(c.asunto, 140),
-            estados: estados.length ? estados : ['resuelto'], fueraDeAlcance: !!c.fueraDeAlcance,
+            estados: estados.length ? estados : ['resuelto'], fueraDeAlcance: !!c.fueraDeAlcance, notaInterna: !!c.notaInterna,
             cliente: { nombre: limpiar((c.cliente || {}).nombre, 80), telefono: limpiar((c.cliente || {}).telefono, 30), notas: limpiar((c.cliente || {}).notas, 300) }, motivo: c.motivo, pasos };
         });
         if (!casos.length) throw err(400, 'El archivo no trae casos.');

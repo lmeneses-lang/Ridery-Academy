@@ -54,8 +54,8 @@ Con **«Niveles en orden»** encendido (en Configurar), cada nivel se desbloquea
 
 | Nivel | Cómo llegan los tickets | Abandono del cliente | Panel Zupper | Estatus del ticket |
 |---|---|---|---|---|
-| **Básico** (3 tickets, 15 min) | Uno a la vez: el siguiente llega cuando resuelve el anterior | 4 min sin respuesta | No | Abierto · PENDIENTE · Aún no recibimos respuesta · Resuelto |
-| **Intermedio** (6 tickets, 20 min) | Máximo 2 abiertos a la vez | 3 min | Sí | Abierto · PENDIENTE · Aún no recibimos respuesta · Resuelto |
+| **Básico** (3 tickets, 15 min) | Uno a la vez: el siguiente llega cuando resuelve el anterior | 4 min sin respuesta | No | Abierto · En gestión · Cliente o conductor no responde · Incidencia técnica reportada · Resuelto |
+| **Intermedio** (6 tickets, 20 min) | Máximo 2 abiertos a la vez | 3 min | Sí | Abierto · En gestión · Cliente o conductor no responde · Incidencia técnica reportada · Resuelto |
 | **Realidad** (9 tickets, 25 min) | Por tiempo, en ráfaga, aunque no haya terminado los anteriores | 2 min | Sí | Igual que Intermedio |
 
 ## Qué vive el aspirante
@@ -78,7 +78,7 @@ Con **«Niveles en orden»** encendido (en Configurar), cada nivel se desbloquea
   - **Abandono:** si el cliente espera respuesta más del tiempo del nivel, se va. El ticket queda «Abandonado», ya no se le puede escribir y cuenta como calificación «Mal». En los últimos 45 segundos aparece un aviso en rojo con la cuenta regresiva.
   - Si pasa 1 minuto sin respuesta, insiste.
   - Puede mandar fotos, que se abren con un clic.
-  - A veces deja de responder: en ese caso el estatus correcto es «Aún no recibimos respuesta».
+  - A veces deja de responder: en ese caso el estatus correcto es «Cliente o conductor no responde».
 - **Casos que no son de Orders,** como el pago de un conductor o el cobro de un viaje. Lo correcto es transferir el caso y dejarlo en **Abierto**. Responderlos como si fueran de Orders penaliza.
 - **Panel Zupper**, igual al real:
   - Columnas: Orden #, Solicitada, Comercio, estatus de Comercio, Entrega y Pago, Método de pago, Total, Usuario y Atendida por (con «Sin enviar al pool» y «Asignar repartidor»).
@@ -139,3 +139,33 @@ Están en `sonidos/nuevo-ticket.wav` y `sonidos/mensaje.wav`, y son sintéticos.
 
 - **Nuevos:** `js/simulador.js`, `css/simulador.css`, `sonidos/`, `docs/SIMULADOR.md`.
 - **Modificados:** `js/handlers.js`, `js/app.js`, `js/admin.js`, `css/styles.css`, `index.html`.
+
+## Match and Pricing (v21)
+
+Armado con lo que se ve en las grabaciones del equipo M&P en Zendesk. Los nombres, IDs y viajes son inventados.
+
+- **Ruta nueva «Match and Pricing · Zendesk + Admin»** (en Herramientas Ridery), con 3 niveles:
+  - **Básico:** mapa de calor, no recibe viajes y tasa de cancelación.
+  - **Lo que no es de M&P:** cuenta bloqueada, tarifa dinámica y póliza vencida.
+  - **Turno M&P:** todo junto.
+- **Cómo llegan los tickets:** el Ridebot ya habló con el cliente (por ejemplo, «¿Lograste activar el mapa de calor?» y «Por favor indícame tu ID»). Sus mensajes se ven como «Ridebot». Si el cliente ya dio su ID, pedirlo de nuevo cuenta como respuesta regular.
+- **Nota interna:** en el compositor, «WhatsApp ▾» cambia a «Nota interna». La nota la ve solo el equipo y no cuenta como respuesta al cliente. En los casos marcados con `notaInterna: true`, dejar la nota antes de transferir suma 2 puntos; si falta, el resultado lo dice.
+- **Transferir:** el cliente recibe el mensaje del equipo («Su consulta requiere la intervención de nuestro departamento encargado…»), el agente deja la nota interna con lo que pidió y envía el ticket como **Abierto** con el motivo «Otro : Fuera de alcance (transferir)».
+- **Estatus:** son los mismos de Zendesk de Ridery: Abierto, En gestión, Cliente o conductor no responde, Incidencia técnica reportada y Resuelto.
+- **Motivos M&P:** Rider reporta que no recibe viajes, Mapa de calor, RIDER no baja tasa de cancelación y Tarifa dinámica.
+- **Módulos de ejemplo de la célula:** Bienvenida a Match and Pricing, Cómo se atiende un ticket en M&P (incluye cómo transferir) y Casos comunes de M&P.
+
+## Supply (v22)
+
+Armado con lo que se ve en las grabaciones del equipo Supply (Zendesk, Admin, Oficina y plantillas). Los nombres, IDs, placas y pólizas son inventados.
+
+- **Ruta nueva «Supply · Zendesk + Admin + Oficina RCV»**, con 3 niveles:
+  - **Básico:** pagar el RCV, póliza anulada y ubicación de la oficina.
+  - **Registro y transferencias:** registro a medias (el aspirante manda su contraseña: hay que decirle que no la comparta), suspendido y tasa de cancelación (no es de Supply: nota interna y Abierto).
+  - **Turno Supply:** todo junto.
+- **Nuevo módulo en el Admin de práctica: Oficina · RCV → Lista de vehículos RCV.**
+  - Se busca por placa, número de póliza o ID del conductor.
+  - El ojo abre el detalle: aseguradora, póliza, fechas, frecuencia y cuotas, cada una «Cobrado» o «Pendiente por cobrar».
+  - Ver la póliza cuenta como «revisar antes de responder» (`consulta: { herramienta: 'admin', id: 'rcv:PLACA' }`).
+- **Motivos Supply:** RIDER no sabe pagar la póliza, RIDER VEHÍCULO INHABILITADO POR PÓLIZA, RIDER Póliza vencida, RIDER suspendido, ASPIRANTE Consulta y ASP no sabe cómo completar su registro.
+- **Módulos de ejemplo de la célula:** Bienvenida a Supply, Pólizas RCV, y Aspirantes y registro.

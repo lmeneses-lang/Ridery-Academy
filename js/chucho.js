@@ -23,20 +23,12 @@
   const espera = ms => new Promise(r => setTimeout(r, reducir() ? 0 : ms));
   const PARE = { chucho: 'cerrado' };
 
-  /* ---------- Avatar (dibujo original: un agente de CX con audífonos) ---------- */
-  function avatar(cls) {
-    return '<svg class="chucho-av ' + (cls || '') + '" viewBox="0 0 120 120" aria-hidden="true">' +
-      '<circle cx="60" cy="14" r="6" fill="#D71D5C" class="ch-luz"/><rect x="58" y="16" width="4" height="12" rx="2" fill="#0F111E"/>' +
-      '<rect x="18" y="26" width="84" height="72" rx="26" fill="#0F111E"/>' +
-      '<rect x="28" y="38" width="64" height="44" rx="18" fill="#38CEA6"/>' +
-      '<g class="ch-ojos"><ellipse cx="47" cy="56" rx="6" ry="7.5" fill="#0F111E"/><ellipse cx="73" cy="56" rx="6" ry="7.5" fill="#0F111E"/><circle cx="49" cy="53" r="2" fill="#fff"/><circle cx="75" cy="53" r="2" fill="#fff"/></g>' +
-      '<path d="M50 68 Q60 76 70 68" fill="none" stroke="#0F111E" stroke-width="4" stroke-linecap="round"/>' +
-      '<path d="M14 62 Q14 22 60 20 Q106 22 106 62" fill="none" stroke="#38CEA6" stroke-width="6" stroke-linecap="round"/>' +
-      '<rect x="6" y="54" width="14" height="24" rx="7" fill="#38CEA6"/><rect x="100" y="54" width="14" height="24" rx="7" fill="#38CEA6"/>' +
-      '<path d="M13 76 Q16 92 36 90" fill="none" stroke="#38CEA6" stroke-width="4" stroke-linecap="round"/><circle cx="38" cy="90" r="4.5" fill="#D71D5C"/>' +
-      '<g class="ch-mano"><rect x="96" y="92" width="16" height="22" rx="8" fill="#0F111E"/><circle cx="104" cy="92" r="9" fill="#0F111E"/></g>' +
-      '</svg>';
-  }
+  /* ---------- Avatar: el mismo Chucho de AdminCX (img/chucho.png) ---------- */
+  function avatar(cls) { return '<span class="chucho-av ' + (cls || '') + '"><img src="img/chucho.png" alt=""></span>'; }
+  // Dentro de AdminCX (E-learning) ya hay un Chucho: no se pinta otro. Se le avisa al de AdminCX y él abre este.
+  const EMB = /[?&]embebido=1\b/.test(location.search) && window.parent !== window;
+  const aPadre = (tipo, extra) => { try { window.parent.postMessage(Object.assign({ origen: 'ridery-academy', tipo }, extra || {}), '*'); } catch (e) {} };
+  const avisados = {};
 
   /* ---------- Burbuja «¿No sabes qué hacer aquí?» ---------- */
   function textoBurbuja(c) {
@@ -49,6 +41,10 @@
     if (!O || document.querySelector('.chucho-full, .chucho-bur, .modal-wrap, .guia-ok')) return;
     const c = O.contexto();
     if (PARA[c.clave]) return;
+    if (EMB) {   // el Chucho de AdminCX muestra el aviso; al pulsarlo nos pide abrir
+      if (avisados[c.clave]) return; avisados[c.clave] = true;
+      return aPadre('chucho-ayuda', { titulo: 'Hola, soy Chucho', texto: textoBurbuja(c), clave: c.clave });
+    }
     const b = document.createElement('div'); b.className = 'chucho-bur'; b.setAttribute('role', 'dialog'); b.setAttribute('aria-label', 'Chucho te puede ayudar');
     b.innerHTML = '<button class="chucho-bur-av" data-abrir aria-label="Abrir a Chucho">' + avatar('saluda') + '</button><div class="chucho-bur-txt"><b>Hola, soy Chucho</b><span>' + esc(textoBurbuja(c)) + '</span>' +
       '<div class="row" style="gap:6px;margin-top:8px"><button class="btn btn-primary btn-sm" data-abrir>Sí, ayúdame</button><button class="btn btn-ghost btn-sm" data-no>Ahora no</button></div></div>';
@@ -68,9 +64,10 @@
       '<div class="chucho-cuerpo"><section class="chucho-chat"><div class="chucho-msgs" aria-live="polite"></div><div class="chucho-resp"></div></section>' +
       '<aside class="chucho-mod" aria-label="Tu módulo"><div class="chucho-mod-in"></div></aside></div>';
     document.body.appendChild(w); document.body.classList.add('chucho-abierto');
+    if (EMB) aPadre('chucho-abierto');   // AdminCX agranda el e-learning a pantalla completa
     const conv = { w, cerrado: false, P: null };
     vivo = conv;
-    const cerrar = () => { conv.cerrado = true; vivo = null; w.classList.add('fuera'); document.body.classList.remove('chucho-abierto'); document.removeEventListener('keydown', tecla); setTimeout(() => w.remove(), 260); };
+    const cerrar = () => { if (EMB) aPadre('chucho-cerrado'); conv.cerrado = true; vivo = null; w.classList.add('fuera'); document.body.classList.remove('chucho-abierto'); document.removeEventListener('keydown', tecla); setTimeout(() => w.remove(), 260); };
     const tecla = e => { if (e.key === 'Escape') cerrar(); };
     document.addEventListener('keydown', tecla);
     w.querySelector('[data-cerrar]').addEventListener('click', cerrar);
@@ -169,7 +166,7 @@
   async function charla(conv, c) {
     const nombre = String(O.usuario() || '').split(' ')[0];
     await espera(250);
-    conv.w.querySelector('.chucho-top-av svg').classList.add('saluda');
+    conv.w.querySelector('.chucho-top-av .chucho-av').classList.add('saluda');
     await dice(conv, '<b>¡Hola' + (nombre ? ', ' + esc(nombre) : '') + '! Soy Chucho.</b>', 500);
     await dice(conv, esc(CHISTES[Math.floor(Math.random() * CHISTES.length)]));
     if (!O.puedeEditar()) return otraCosa(conv, true);
@@ -199,7 +196,8 @@
   async function otraCosa(conv, soloIr) {
     await dice(conv, soloIr ? 'Te llevo a donde necesitas. ¿A dónde vamos?' : 'Dale. ¿A dónde te llevo?');
     const destinos = O.destinos();
-    const d = await elige(conv, destinos.concat([{ k: 'nada', t: 'Nada, gracias' }]));
+    const d = await elige(conv, (EMB ? [{ k: 'buscar', t: 'Buscar un caso o una guía', d: 'El Chucho de siempre de AdminCX' }] : []).concat(destinos, [{ k: 'nada', t: 'Nada, gracias' }]));
+    if (d.k === 'buscar') { await dice(conv, 'Te abro el buscador de siempre.', 400); await espera(400); conv.cerrar(); return aPadre('chucho-buscar'); }
     if (d.k === 'nada') { await dice(conv, '¡Aquí estoy si me necesitas!', 400); await espera(700); return conv.cerrar(); }
     await dice(conv, 'Vamos para allá…', 400); await espera(500);
     conv.cerrar(); O.ir(d.k);
@@ -317,7 +315,7 @@
     catch (e) { await dice(conv, 'Uy, no se pudo guardar: ' + esc(e.message || 'error') + '. Revisa e intenta otra vez.'); return guardar(conv, lugar); }
     vigila(conv);
     conv.w.querySelector('.chucho-mod').classList.add('guardado');
-    conv.w.querySelector('.chucho-top-av svg').classList.add('salta');
+    conv.w.querySelector('.chucho-top-av .chucho-av').classList.add('salta');
     await dice(conv, '<b>¡Listo! Tu módulo ya está en ' + esc(lugar.nombre) + '.</b> Los aspirantes lo verán en su camino, en orden.');
     return despedida(conv, lugar);
   }
@@ -334,6 +332,12 @@
   function volvio() { const t = Date.now(); vueltas = vueltas.filter(x => t - x < 45000).concat(t); if (vueltas.length >= 3) { vueltas = []; burbuja(); } }
   function iniciar(opciones) {
     O = opciones;
+    if (EMB) window.addEventListener('message', e => {
+      const d = e.data || {};
+      if (e.source !== window.parent || d.origen !== 'admincx') return;
+      if (d.tipo === 'chucho-abrir' && !vivo) abrir();
+      else if (d.tipo === 'chucho-ahora-no' && d.clave) PARA[d.clave] = true;
+    });
     // Solo cuentan las decisiones (clics y teclas): mover el mouse sin elegir es justamente estar indeciso
     ['click', 'keydown'].forEach(e => document.addEventListener(e, actividad, { passive: true }));
     setInterval(() => {
@@ -341,5 +345,5 @@
       if (Date.now() - ultimo > (O.esperaMs || 30000)) { ultimo = Date.now(); burbuja(); }
     }, 2000);
   }
-  window.ElxChucho = { iniciar, abrir, burbuja, volvio, quitarBurbuja };
+  window.ElxChucho = { iniciar, abrir, burbuja, volvio, quitarBurbuja, embebido: EMB };
 })();

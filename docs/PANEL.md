@@ -94,3 +94,14 @@ Para revisar cómo queda lo que cambias sin abrir otra pestaña ni usar una cuen
   - acción `vistaPrevia` en `js/handlers.js` (la pueden usar todos los roles);
   - modo `?vista=CÉLULA` en `js/app.js`;
   - `verComoAspirante()` en `js/admin.js`.
+
+## Un solo Chucho (v20)
+
+- Chucho usa la imagen oficial de AdminCX (`img/chucho.png`) y su burbuja tiene el mismo estilo: redonda, con un globo blanco al lado.
+- **Dentro de AdminCX (E-learning, `admin.html?embebido=1`)**, la Academia no pinta su propio Chucho:
+  - si la persona se queda indecisa, la Academia avisa a AdminCX (`chucho-ayuda`) y el Chucho de AdminCX muestra el globo «¿No sabes qué hacer aquí?…»;
+  - al tocar a Chucho estando en E-learning, AdminCX le pide a la Academia abrir el asistente (`chucho-abrir`), y el e-learning pasa a pantalla completa mientras está abierto (`chucho-abierto` / `chucho-cerrado`);
+  - en «Otra cosa», la opción «Buscar un caso o una guía» abre el Chucho de siempre (`chucho-buscar`);
+  - en el resto de AdminCX, Chucho funciona como siempre.
+- Esto necesita el cambio en AdminCX `modules/administracion/elearning.js`.
+- **Abriendo la Academia sola** (fuera de AdminCX), Chucho aparece con su propia burbuja, que es la misma imagen y el mismo estilo.

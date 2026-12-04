@@ -935,15 +935,11 @@ body.embebido .topbar { display: none; }
 @media (max-width: 640px) { .armar-datos, .armar-ops { grid-template-columns: 1fr; } .armar-ban { flex-wrap: wrap; } }
 @media (prefers-reduced-motion: reduce) { .armar-ban, .armar .card, .armar-dato { animation: none !important; } }
 
-/* ===== Chucho ===== */
-.chucho-av { display: block; width: 100%; height: 100%; overflow: visible; }
-.chucho-av .ch-ojos { transform-origin: 60px 56px; animation: ch-parpadeo 4.5s infinite; }
-@keyframes ch-parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
-.chucho-av .ch-luz { animation: ch-luz 2s ease-in-out infinite; }
-@keyframes ch-luz { 50% { opacity: .35; } }
-.chucho-av .ch-mano { transform-origin: 104px 112px; }
-.chucho-av.saluda .ch-mano { animation: ch-saludo 1s ease-in-out 2; }
-@keyframes ch-saludo { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-22deg); } 75% { transform: rotate(18deg); } }
+/* ===== Chucho (el mismo de AdminCX: img/chucho.png) ===== */
+.chucho-av { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #fff; border: 3px solid var(--verde); box-sizing: border-box; }
+.chucho-av img { width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; }
+.chucho-av.saluda img { animation: ch-saludo 1.1s ease-in-out 2; transform-origin: 50% 85%; }
+@keyframes ch-saludo { 0%, 100% { rotate: 0deg; } 20% { rotate: -14deg; } 40% { rotate: 12deg; } 60% { rotate: -9deg; } 80% { rotate: 5deg; } }
 .chucho-av.salta { animation: ch-salta .6s cubic-bezier(.3,1.6,.5,1) 2; }
 @keyframes ch-salta { 50% { transform: translateY(-8px) scale(1.06); } }
 /* burbuja */
@@ -951,9 +947,11 @@ body.embebido .topbar { display: none; }
 .chucho-bur.fuera { animation: ch-bur-out .25s ease both; }
 @keyframes ch-bur-in { from { opacity: 0; transform: translateY(30px) scale(.9); } }
 @keyframes ch-bur-out { to { opacity: 0; transform: translateY(20px); } }
-.chucho-bur-av { flex: none; width: 76px; height: 76px; padding: 0; border: 0; background: none; cursor: pointer; animation: ch-flota 3.2s ease-in-out infinite; filter: drop-shadow(0 8px 16px rgba(15,17,30,.25)); }
+.chucho-bur-av { flex: none; width: 68px; height: 68px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; animation: ch-flota 3.4s ease-in-out infinite; box-shadow: 0 4px 20px rgba(0,0,0,.2); }
 @keyframes ch-flota { 50% { transform: translateY(-6px); } }
-.chucho-bur-txt { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px 16px 4px 16px; padding: 12px 14px; box-shadow: 0 14px 34px rgba(15,17,30,.18); order: -1; }
+.chucho-bur-txt { position: relative; background: #fff; color: #0f111e; border-radius: 14px 14px 4px 14px; padding: 12px 14px; box-shadow: 0 8px 24px rgba(13,27,46,.18); order: -1; margin-bottom: 8px; }
+.chucho-bur-txt > span { color: #5a7a70 !important; }
+.chucho-bur-txt .btn-ghost { color: #0f111e; }
 .chucho-bur-txt b { display: block; } .chucho-bur-txt > span { display: block; font-size: .9rem; color: var(--muted); margin-top: 2px; line-height: 1.4; }
 /* pantalla completa */
 body.chucho-abierto { overflow: hidden; }
@@ -962,7 +960,7 @@ body.chucho-abierto { overflow: hidden; }
 @keyframes ch-full-in { from { opacity: 0; transform: scale(.97); } }
 @keyframes ch-full-out { to { opacity: 0; transform: scale(.98); } }
 .chucho-top { display: flex; align-items: center; gap: 12px; padding: 10px clamp(16px, 3vw, 32px); background: var(--navy); color: #fff; border-bottom: 3px solid var(--verde); }
-.chucho-top-av { width: 44px; height: 44px; flex: none; }
+.chucho-top-av { width: 46px; height: 46px; flex: none; }
 .chucho-top b { display: block; font-size: 1.1rem; } .chucho-top small { opacity: .7; }
 .chucho-cuerpo { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); }
 .chucho-chat { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
@@ -992,7 +990,7 @@ body.chucho-abierto { overflow: hidden; }
 .chucho-mod { overflow-y: auto; background: var(--surface-2); }
 .chucho-mod-in { padding: 28px clamp(16px, 3vw, 36px); display: flex; flex-direction: column; gap: 14px; }
 .chm-vacio { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px; padding: 60px 20px; color: var(--muted); }
-.chm-vacio .chucho-av { width: 90px; height: 90px; opacity: .85; animation: ch-flota 3.2s ease-in-out infinite; }
+.chm-vacio .chucho-av { width: 96px; height: 96px; animation: ch-flota 3.2s ease-in-out infinite; }
 .chm-vacio b { color: var(--fg); }
 .chm-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); transition: box-shadow .4s, border-color .4s; }
 .chm-video { aspect-ratio: 16 / 9; background: repeating-linear-gradient(45deg, var(--surface-2), var(--surface-2) 10px, #e5eaee 10px, #e5eaee 20px); display: grid; place-items: center; position: relative; }
@@ -1018,7 +1016,7 @@ body.chucho-abierto { overflow: hidden; }
   .chucho-cuerpo { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
   .chucho-chat { border-right: 0; }
   .chucho-mod { max-height: 34vh; border-top: 1px solid var(--line); }
-  .chm-video { display: none; } .chm-vacio { padding: 16px; } .chm-vacio .chucho-av { width: 48px; height: 48px; }
+  .chm-video { display: none; } .chm-vacio { padding: 16px; } .chm-vacio .chucho-av { width: 52px; height: 52px; }
   .ch-tres { flex-wrap: wrap; } .ch-tres .input { flex: 1 1 100%; }
   .chucho-top small { display: none; }
 }

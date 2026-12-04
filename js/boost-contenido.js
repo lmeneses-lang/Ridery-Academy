@@ -28,7 +28,7 @@ window.ElxBoostContenido = {
   /* 2 · Pares de memoria — término ↔ significado */
   pares: [
     ['No iniciada', 'El comercio aceptó pero no empezó a preparar'], ['Sin enviar al pool', 'La orden no se ha ofrecido a repartidores'], ['Trip History', 'Muestra viajes viejos en All Trips'],
-    ['Surge', 'Multiplicador de tarifa por alta demanda'], ['PENDIENTE', 'Esperando a otra área para resolver'], ['Aún no recibimos respuesta', 'El cliente dejó de escribir'],
+    ['Surge', 'Multiplicador de tarifa por alta demanda'], ['En gestión', 'Lo estás resolviendo o esperas a otra área'], ['Cliente o conductor no responde', 'El cliente dejó de escribir'],
     ['ZupperCredits', 'Saldo para usar dentro de Zupper'], ['Running Requests', 'Viajes aceptados o en curso'], ['Waiting Requests', 'Viajes buscando conductor'], ['Shopper', 'Hace la compra física en Forum']
   ],
   /* 3 · Flash de procesos — se muestran los pasos en orden y luego hay que reordenarlos */

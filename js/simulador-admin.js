@@ -52,7 +52,9 @@
     ['tpay', 'Trip Payment', 'dollar', [['tpay-inquiries', 'Payment Inquiries', 'dollar'], ['tpay-disputes', 'Cash Disputes', 'dollar']]],
     ['report', 'Report', 'dollar', [['rep-trips', 'Trips Report', 'file'], ['rep-providers', 'Providers Report', 'file'], ['rep-users', 'Users Report', 'file']]],
     ['settings', 'Settings', 'cog', [['set-promo', 'Promo Codes', 'cog']]],
-    ['admin', 'Administrative', 'chart', [['adm-liq', 'Liquidaciones', 'dollar']]]
+    ['admin', 'Administrative', 'chart', [['adm-liq', 'Liquidaciones', 'dollar']]],
+    // Oficina (oficina.ridery.app): pólizas RCV de los vehículos (Supply)
+    ['ofi', 'Oficina · RCV', 'car', [['rcv-list', 'Lista de vehículos RCV', 'car']]]
   ];
   const NOMBRE = {}; GRUPOS.forEach(g => g[3].forEach(m => { NOMBRE[m[0]] = m[1].replace(/ \(\d+\)$/, ''); }));
   const grupoDe = mod => (GRUPOS.find(g => g[3].some(m => m[0] === mod)) || GRUPOS[0])[0];
@@ -437,6 +439,15 @@
     'rep-trips': reporte(['REPORT', 'FROM', 'TO', 'STATUS']), 'rep-providers': reporte(['REPORT', 'FROM', 'TO', 'STATUS']), 'rep-users': reporte(['REPORT', 'FROM', 'TO', 'STATUS']),
 
     /* ---------- Settings ---------- */
+    /* ---------- Oficina · RCV (buscar por placa; el detalle muestra las cuotas) ---------- */
+    'rcv-list': cont => tabla(cont, 'rcv-list', { campos: ['Placa', 'Número póliza', 'Provider Id'], orden: 'Placa', fecha: false,
+      antes: '<h2 class="adm-h2">Lista de vehículos RCV <small style="font-weight:400;opacity:.6;font-size:.8rem;margin-left:6px">Oficina · oficina.ridery.app/rcv</small></h2>',
+      cols: [['PLACA', r => esc(r.placa)], ['ESTATUS VEHÍCULO', r => pill(r.estadoVehiculo, r.estadoVehiculo === 'Aprobado' ? 'ver' : r.estadoVehiculo === 'Inhabilitado' ? 'roj' : 'nar')], ['NÚMERO PÓLIZA', r => esc(r.poliza || 'N/A')],
+        ['PERÍODO DESDE', r => esc(r.desde || 'N/A')], ['PERÍODO HASTA', r => esc(r.hasta || 'N/A')], ['FRECUENCIA PAGO', r => esc(r.frecuencia || 'N/A')],
+        ['ESTATUS PÓLIZA', r => r.estadoPoliza ? pill(r.estadoPoliza, r.estadoPoliza === 'Activa' ? 'ver' : 'roj') : '—'], ['ACCIONES', r => '<button class="ab-act" data-rcv="' + esc(r.placa) + '" aria-label="Ver detalle de RCV">' + ic('search') + '</button>']],
+      filas: ap => (AD().rcv || []).filter(r => busca({ Placa: x => x.placa, 'Número póliza': x => x.poliza, 'Provider Id': x => x.providerId })(r, ap)),
+      reg: r => 'rcv:' + r.placa,
+      enlazar: cont => cont.querySelectorAll('[data-rcv]').forEach(b => b.addEventListener('click', () => abrir('rcv-det', 'rcv:' + b.dataset.rcv))) }),
     'set-promo': cont => tabla(cont, 'set-promo', { campos: ['Promo Code'], cols: [['PROMO CODE', r => esc(r[0])], ['DISCOUNT', r => esc(r[1])], ['CONDITIONS', r => esc(r[2])], ['STATUS', r => pill(r[3], r[3] === 'Active' ? 'ver' : 'gri')], ['EXPIRY DATE', r => esc(r[4])]],
       filas: ap => (AD().promos || []).filter(r => busca({ 'Promo Code': x => x[0] })(r, ap)) })
   };
@@ -580,6 +591,15 @@
     '<text x="118" y="66" font-size="11" fill="#555">V</text><text x="132" y="68" font-size="20" font-weight="700" fill="#222">' + esc(cedula) + '</text><text x="118" y="96" font-size="10" fill="#555">APELLIDOS Y NOMBRES</text><text x="118" y="112" font-size="13" fill="#222">' + esc(nombre.toUpperCase()) + '</text>' +
     '<text x="118" y="138" font-size="9" fill="#555">F. NACIMIENTO 14/03/1996 · EXPEDICIÓN 2019</text><rect x="16" y="172" width="308" height="24" fill="#b8d0e4"/>' + (flash ? '<ellipse cx="190" cy="95" rx="120" ry="70" fill="url(#fl)"/>' : '') + '</svg>';
   const VISTAS = {
+    'rcv-det': cont => {
+      const r = (AD().rcv || []).find(x => 'rcv:' + x.placa === A.obj);
+      if (!r) { cont.innerHTML = volverHTML() + '<div class="at-vacio">No data available</div>'; return enlazarVolver(cont); }
+      cont.innerHTML = volverHTML() + '<div class="ad-card"><h2>Detalles de RCV ' + (r.estadoPoliza ? pill(r.estadoPoliza, r.estadoPoliza === 'Activa' ? 'ver' : 'roj') : '') + '</h2>' +
+        '<p style="margin:4px 0 12px;color:#555">Provider(s) asociado(s) al vehículo: ' + esc(r.provider) + ' (' + esc(r.providerId) + ')</p>' +
+        ficha([['Placa', r.placa], ['Aseguradora', r.aseguradora || 'Seguros Venezuela'], ['Tomador', r.tomador], ['Número de póliza', r.poliza], ['Fecha desde póliza', r.desde], ['Fecha hasta póliza', r.hasta], ['Frecuencia de pago', r.frecuencia], ['Estatus vehículo', r.estadoVehiculo]]) +
+        tablaSimple(['CUOTA', 'CÓD. RECIBO', 'FECHA DESDE', 'MONTO', 'ESTATUS'], (r.cuotas || []).map(c => [c.n, esc(c.recibo), esc(c.fecha), '$' + money(c.monto), pill(c.estado, c.estado === 'Cobrado' ? 'ver' : c.estado === 'Vencida' ? 'roj' : 'gri')])) + '</div>';
+      enlazarVolver(cont);
+    },
     detalle: cont => detalle(cont, C.ses.viajes.find(v => v.id === A.obj)),
     mensajes: cont => mensajes(cont, C.ses.viajes.find(v => v.id === A.obj)),
     'p-edit': conP(p => '<div class="ad-card"><h2>Edit Profile · Provider ID ' + esc(p.id) + '</h2><div class="ap-perfil-g"><span class="ap-foto">' + ic('user') + '</span>' + ficha([['First Name', p.nombre.split(' ').slice(0, 2).join(' ')], ['Last Name', p.nombre.split(' ').slice(2).join(' ')],
@@ -673,7 +693,7 @@
     'prov-suspended': 'suspended_providers', 'prov-deleted': 'deleted_providers', 'prov-incidents': 'providers_incidents', 'prov-bank': 'providers_account_list', 'prov-agreement': 'payment_agreement', 'prov-autosusp': 'auto_suspension_history',
     users: 'users', 'users-blocked': 'blocked_users', 'users-deleted': 'deleted_users', 'users-incidents': 'users_incidents', 'rev-all': 'reviews', 'rev-users': 'bad_reviews_users', 'rev-drivers': 'bad_reviews_providers', 'rev-contacted': 'contacted_reviews',
     'map-providers': 'map_view', 'emp-aspirantes': 'emprende_aspirantes', 'emp-flotas': 'emprende_flotas', 'stype-list': 'service_types', 'store-warehouse': 'warehouse', 'store-inventory': 'inventory', 'store-accessories': 'accessories',
-    'fraud-trips': 'fraud_trips', 'fraud-pur': 'pur_trips', 'tpay-inquiries': 'payment_inquiries', 'tpay-disputes': 'cash_disputes', 'adm-liq': 'payment_inquiries', 'set-promo': 'promo_codes' };
+    'fraud-trips': 'fraud_trips', 'fraud-pur': 'pur_trips', 'tpay-inquiries': 'payment_inquiries', 'tpay-disputes': 'cash_disputes', 'adm-liq': 'payment_inquiries', 'set-promo': 'promo_codes', 'rcv-list': 'rcv' };
   const RUTAS_V = { detalle: 'trip_map?id=', mensajes: 'chat_history?id=', 'p-edit': 'profile_detail_edit?id=', 'p-vehicle': 'provider_vehicle_list?id=', 'p-bank': 'providers_account_list?provider_id=', 'p-acchist': 'provider_payment_account_history?id=',
     'p-history': 'provider_history?id=', 'p-records': 'provider_approval_history?id=', 'p-cash': 'provider_cash_blocked_history?id=', 'p-referral': 'provider_referral_history?id=', 'p-docs': 'provider_documents?id=', 'u-edit': 'user_detail_edit?id=',
     'u-history': 'user_history?id=', 'u-records': 'user_records?id=', 'u-referral': 'user_referral_history?id=', 'u-wallet': 'user_wallet_history?id=', 'u-doc': 'user_document?id=', 'u-incidents': 'user_incidents?id=' };
